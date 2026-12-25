@@ -61,7 +61,7 @@ The packages install `/usr/bin/appimage` and are managed by your system package 
 A user-local binary is also available:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/besoeasy/AppImage/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/besoeasy/AppImage/main/anyos.sh | bash
 ```
 
 This installs `appimage` to `~/.local/bin/appimage`.
@@ -193,5 +193,5 @@ packaging/nfpm.yaml         .deb, .rpm, and .pkg.tar.zst package definition
 packaging/repo-key.gpg      public repository signing key
 packaging/site/             GitHub Pages landing page and package manager configs
 scripts/build-repo.sh       builds signed APT, DNF, and Arch repositories
-install.sh                  user-local binary installer
+anyos.sh                    user-local binary installer
 ```
