@@ -16,6 +16,7 @@ RUN apt-get update \
         gnupg \
         golang-go \
         libarchive-tools \
+        makepkg \
         pacman-package-manager \
         rpm \
     && rm -rf /var/lib/apt/lists/*
