@@ -136,7 +136,7 @@ The client is a static Go binary (`CGO_ENABLED=0`) with no runtime dependencies.
 
 ### Releases
 
-Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version in `YYYY.MM.DD` format, such as `2026.12.25`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `v<version>` GitHub release. No repository secret is needed.
+Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version in `YYYY.MM.DD` format, such as `2026.12.25`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `<version>` GitHub release, for example tag `2026.12.25`. No repository secret is needed.
 
 ### Layout
 
