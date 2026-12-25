@@ -1,12 +1,34 @@
-# appimage
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/banner-light.png">
+    <img src="assets/banner-light.png" alt="appimage — Verified AppImages for Linux, installed and updated with one command" width="860">
+  </picture>
+</p>
 
-**Install AppImages straight from a project's repository. Update them all with one command.**
+<p align="center">
+  <a href="https://appimage.besoeasy.com"><img alt="website" src="https://img.shields.io/badge/site-appimage.besoeasy.com-e8e8e8?style=flat-square&labelColor=0f0f0f"></a>
+  <img alt="platform" src="https://img.shields.io/badge/platform-linux%20%C2%B7%20x86__64%20%C2%B7%20aarch64-e8e8e8?style=flat-square&labelColor=0f0f0f">
+  <img alt="install" src="https://img.shields.io/badge/install-apt%20%C2%B7%20dnf%20%C2%B7%20pacman-e8e8e8?style=flat-square&labelColor=0f0f0f">
+  <img alt="binary" src="https://img.shields.io/badge/binary-single%20static%20%C2%B7%20~7%20MB-e8e8e8?style=flat-square&labelColor=0f0f0f">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> &nbsp;·&nbsp;
+  <a href="#why-appimage">Why appimage</a> &nbsp;·&nbsp;
+  <a href="#usage">Usage</a> &nbsp;·&nbsp;
+  <a href="#how-it-works">How it works</a> &nbsp;·&nbsp;
+  <a href="#security">Security</a> &nbsp;·&nbsp;
+  <a href="#for-maintainers">For maintainers</a>
+</p>
 
 AppImages are easy to run and hard to keep current: when a new release comes out you have to find the release page, download the file again, make it executable, and delete the old one. `appimage` replaces all of that. You name a source once, and from then on `appimage update` keeps that app up to date.
 
 There is no store, no catalog and no account. Any repository with an `appimage.json` file is a source, and every download is checked against the SHA-256 checksum that source publishes.
 
-<img src="demo.gif" alt="Terminal demo: install apps from a source repository with appimage, then run appimage update" width="720">
+<p align="center">
+  <img src="assets/demo.gif" alt="Terminal demo: install opencode and openchamber from their repositories, then update both with appimage update" width="760">
+</p>
 
 ## Quick start
 
@@ -90,7 +112,7 @@ opencode 2.6.7 · x86_64
 opencode: installed 2.6.7
 ```
 
-Press Enter to accept the suggested name, or type one of your own. When `appimage` is not attached to a terminal, for example inside a script, it uses the suggested name without asking.
+Press <kbd>Enter</kbd> to accept the suggested name, or type one of your own. When `appimage` is not attached to a terminal, for example inside a script, it uses the suggested name without asking.
 
 ### 3. Update your apps
 
@@ -109,13 +131,15 @@ App summary: 0 updated, 2 up to date, 0 failed.
 
 ## Why appimage
 
-- **Any repository is a source.** GitHub, GitLab, Codeberg, Bitbucket, or any URL over HTTPS. There is no catalog to join, so nothing central can go down and nobody has to approve an app before you can install it.
-- **Every download is verified.** A download must match the SHA-256 checksum in the source's `appimage.json`. If it doesn't, it is thrown away and never installed.
-- **Files come straight from the project.** `appimage` downloads from the URL in the manifest, usually the project's own release page. Nothing is re-hosted or proxied.
-- **Nothing runs in the background.** No daemon, no root and no account. Apps are ordinary files in a folder you choose.
-- **Updates are safe to interrupt.** A new version is written to a temporary file and moved into place only after it has been verified.
-- **Small and self-contained.** A single static binary of roughly 7 MB, written in Go with no third-party dependencies.
-- **Works in scripts.** Live progress in a terminal, plain text when the output is piped, and `NO_COLOR` is respected.
+| **Any repository is a source** | **Every download is verified** | **Direct from the project** |
+| :---: | :---: | :---: |
+| GitHub, GitLab, Codeberg, Bitbucket, or any URL over HTTPS. There is no catalog to join, so nothing central can go down and nobody has to approve an app before you can install it. | A download must match the SHA-256 checksum in the source's `appimage.json`. If it doesn't, it is discarded and never installed. | `appimage` downloads from the URL in the manifest, usually the project's own release page. Nothing is re-hosted or proxied. |
+
+| **Nothing runs in the background** | **Updates are safe to interrupt** | **Small and self-contained** |
+| :---: | :---: | :---: |
+| No daemon, no root and no account. Apps are ordinary files in a folder you choose. | A new version is written to a temporary file and moved into place only after it has been verified. | A single static binary of roughly 7 MB, written in Go with no third-party dependencies. |
+
+Scripts are first-class citizens too: you get live progress in a terminal, plain text when the output is piped, and `NO_COLOR` is respected.
 
 ## Usage
 
@@ -159,6 +183,14 @@ Nothing is written anywhere else. To remove an app, delete both of its files.
 
 ## How it works
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/flow-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="assets/flow-light.png">
+    <img src="assets/flow-light.png" alt="Get the manifest, check the manifest, verify the download, install and record the source; appimage update re-reads the recorded manifest" width="860">
+  </picture>
+</p>
+
 1. **Get the manifest.** `appimage` fetches `appimage.json` from the source you named. It lists the current version and, for each architecture, the download URL and SHA-256 checksum of the AppImage.
 2. **Check the manifest.** Before anything is downloaded, the manifest must be well-formed: no unknown fields, HTTPS URLs without credentials, a valid checksum, and a release for your computer (`x86_64` or `aarch64`).
 3. **Verify the download.** The AppImage is downloaded over HTTPS and hashed as it arrives. If the hash differs from the one in the manifest, the download is discarded.
@@ -178,7 +210,8 @@ Nothing is written anywhere else. To remove an app, delete both of its files.
 
 ### What it cannot protect you from
 
-A checksum proves that a download matches the manifest. It does not prove that the manifest or the app is safe. Whoever controls the source repository decides which version you get, so only install from sources you trust. AppImages run with your user's privileges and are not sandboxed.
+> [!IMPORTANT]
+> A checksum proves that a download matches the manifest. It does not prove that the manifest or the app is safe. Whoever controls the source repository decides which version you get, so only install from sources you trust. AppImages run with your user's privileges and are not sandboxed.
 
 ## Troubleshooting
 
@@ -250,8 +283,13 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-`main.go` is the command-line interface. `client/` handles sources, manifests, downloads, verification, updates and metadata. `release/`, together with `repo-push.sh`, builds and signs the package repositories.
+`main.go` is the command-line interface. `client/` handles sources, manifests, downloads, verification, updates and metadata. `release/`, together with `repo-push.sh`, builds and signs the package repositories. `assets/` holds the images used in this README.
 
 ---
 
-`appimage` is an independent project and is not affiliated with the AppImage project ([appimage.org](https://appimage.org)).
+<p align="center">
+  <a href="https://appimage.besoeasy.com">appimage.besoeasy.com</a> &nbsp;·&nbsp;
+  <a href="https://github.com/besoeasy/AppImage">github.com/besoeasy/AppImage</a>
+  <br>
+  <sub><code>appimage</code> is an independent project and is not affiliated with the <a href="https://appimage.org">AppImage project</a>.</sub>
+</p>
