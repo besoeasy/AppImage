@@ -38,7 +38,7 @@
     .os-btn svg { width: 22px; height: 22px; fill: currentColor; }
     .os-btn:hover { color: #d4d4d4; border-color: #404040; }
     .os-btn[aria-pressed="true"] { color: #fff; border-color: #525252; background: #171717; }
-    .os-btn:focus-visible, .copy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+    .os-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .cmd {
       text-align: left;
       border: 1px solid #262626;
@@ -50,17 +50,6 @@
     .js .cmd.active { display: block; }
     .cmd-head { display: flex; align-items: center; justify-content: space-between; }
     .cmd-label { font-size: 12px; color: #737373; letter-spacing: .04em; }
-    .copy {
-      appearance: none;
-      border: 1px solid #262626;
-      border-radius: 6px;
-      background: transparent;
-      color: #a3a3a3;
-      font: inherit; font-size: 12px;
-      padding: 3px 10px;
-      cursor: pointer;
-    }
-    .copy:hover { color: #fff; border-color: #404040; }
     pre {
       margin: 12px 0 0;
       overflow-x: auto;
@@ -90,18 +79,27 @@
     </div>
 
     <section class="cmd active" id="cmd-debian">
-      <div class="cmd-head"><span class="cmd-label">Debian / Ubuntu</span><button type="button" class="copy">copy</button></div>
-      <pre><code>sudo install -d -m 0755 /etc/apt/keyrings &amp;&amp; curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null &amp;&amp; curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list &gt;/dev/null &amp;&amp; sudo apt update &amp;&amp; sudo apt install -y appimage</code></pre>
+      <div class="cmd-head"><span class="cmd-label">Debian / Ubuntu</span></div>
+      <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg &gt;/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list &gt;/dev/null
+sudo apt update &amp;&amp; sudo apt install -y appimage</code></pre>
     </section>
 
     <section class="cmd" id="cmd-fedora">
-      <div class="cmd-head"><span class="cmd-label">Fedora / RHEL</span><button type="button" class="copy">copy</button></div>
-      <pre><code>sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo &amp;&amp; sudo dnf install -y appimage</code></pre>
+      <div class="cmd-head"><span class="cmd-label">Fedora / RHEL</span></div>
+      <pre><code>sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+sudo dnf install -y appimage</code></pre>
     </section>
 
     <section class="cmd" id="cmd-arch">
-      <div class="cmd-head"><span class="cmd-label">Arch Linux</span><button type="button" class="copy">copy</button></div>
-      <pre><code>curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg &amp;&amp; FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')" &amp;&amp; sudo pacman-key --add /tmp/appimage.gpg &amp;&amp; sudo pacman-key --lsign-key "$FPR" &amp;&amp; curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf &gt;/dev/null &amp;&amp; sudo pacman -Syu appimage</code></pre>
+      <div class="cmd-head"><span class="cmd-label">Arch Linux</span></div>
+      <pre><code>curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')"
+sudo pacman-key --add /tmp/appimage.gpg
+sudo pacman-key --lsign-key "$FPR"
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf &gt;/dev/null
+sudo pacman -Syu appimage</code></pre>
     </section>
 
     <p class="note">Adds the signed repository, so system upgrades keep <code>appimage</code> updated.</p>
@@ -120,16 +118,6 @@
         });
         document.querySelectorAll('.cmd').forEach(function (cmd) {
           cmd.classList.toggle('active', cmd.id === 'cmd-' + target);
-        });
-      });
-    });
-    document.querySelectorAll('.copy').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var code = btn.closest('.cmd').querySelector('code').innerText.trim();
-        if (!navigator.clipboard) return;
-        navigator.clipboard.writeText(code).then(function () {
-          btn.textContent = 'copied';
-          setTimeout(function () { btn.textContent = 'copy'; }, 1500);
         });
       });
     });

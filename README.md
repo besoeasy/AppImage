@@ -14,27 +14,36 @@ Get AppImages directly from their open-source projects on GitHub — no mirrors,
 | Fedora / RHEL | Signed DNF repository (`.rpm`) | `x86_64`, `aarch64` |
 | Arch Linux / Arch Linux ARM | Signed pacman repository | `x86_64`, `aarch64` |
 
-### Install in one line
+### Install
 
 Debian / Ubuntu:
 
 ```bash
-sudo install -d -m 0755 /etc/apt/keyrings && curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null && curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null && sudo apt update && sudo apt install -y appimage
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null
+sudo apt update && sudo apt install -y appimage
 ```
 
 Fedora / RHEL:
 
 ```bash
-sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo && sudo dnf install -y appimage
+sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+sudo dnf install -y appimage
 ```
 
 Arch Linux / Arch Linux ARM:
 
 ```bash
-curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg && FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')" && sudo pacman-key --add /tmp/appimage.gpg && sudo pacman-key --lsign-key "$FPR" && curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null && sudo pacman -Syu appimage
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')"
+sudo pacman-key --add /tmp/appimage.gpg
+sudo pacman-key --lsign-key "$FPR"
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Syu appimage
 ```
 
-Each one-liner adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated.
+Each block adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated.
 
 ## How it works
 
