@@ -18,12 +18,12 @@ import (
 // MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
 const MaxDownloadBytes int64 = 4 << 30
 
-// Options configures a Client. AppsURL normally comes from the catalog
-// package and can be overridden for tests.
+// Options configures a Client. ManifestBases may override the per-host raw
+// base URLs used to resolve repository sources (used by tests).
 type Options struct {
-	AppsURL    string
-	HTTPClient *http.Client
-	Out        io.Writer
+	ManifestBases map[string]string
+	HTTPClient    *http.Client
+	Out           io.Writer
 }
 
 // Client performs verified installs and updates.
@@ -45,10 +45,22 @@ func (c *Client) printf(format string, args ...any) {
 	fmt.Fprintf(c.opts.Out, format, args...)
 }
 
-func (c *Client) fetchApp(ctx context.Context, name string) (catalog.App, error) {
-	app, err := c.fetcher.GetApp(ctx, c.opts.AppsURL, name)
+func (c *Client) fetchSource(ctx context.Context, source string) (catalog.App, error) {
+	src, err := catalog.ParseSource(source)
 	if err != nil {
-		return catalog.App{}, fmt.Errorf("fetch app %q: %w", name, err)
+		return catalog.App{}, err
+	}
+	app, err := c.fetcher.ResolveSource(ctx, src, c.opts.ManifestBases)
+	if err != nil {
+		return catalog.App{}, fmt.Errorf("fetch source %q: %w", source, err)
+	}
+	return app, nil
+}
+
+func (c *Client) fetchManifest(ctx context.Context, rawURL, expectedName string) (catalog.App, error) {
+	app, err := c.fetcher.GetManifest(ctx, rawURL, expectedName)
+	if err != nil {
+		return catalog.App{}, fmt.Errorf("fetch manifest %s: %w", rawURL, err)
 	}
 	return app, nil
 }
@@ -65,13 +77,11 @@ func releaseFor(app catalog.App) (catalog.Release, error) {
 	return rel, nil
 }
 
-// Install downloads and installs one app into workDir, or updates it if the
+// Install downloads and installs the app published by source (a repository
+// or URL containing appimage.json) into workDir, or updates it if the
 // matching metadata file already manages it.
-func (c *Client) Install(ctx context.Context, workDir, name string) error {
-	if !catalog.ValidName(name) {
-		return fmt.Errorf("invalid app name %q", name)
-	}
-	app, err := c.fetchApp(ctx, name)
+func (c *Client) Install(ctx context.Context, workDir, source string) error {
+	app, err := c.fetchSource(ctx, source)
 	if err != nil {
 		return err
 	}
@@ -81,9 +91,9 @@ func (c *Client) Install(ctx context.Context, workDir, name string) error {
 	}
 	result, err := c.apply(ctx, workDir, app, rel)
 	if err != nil {
-		return fmt.Errorf("%s: %w", name, err)
+		return fmt.Errorf("%s: %w", app.Name, err)
 	}
-	c.printf("%s: %s\n", name, result)
+	c.printf("%s: %s\n", app.Name, result)
 	return nil
 }
 
@@ -110,7 +120,10 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 	}
 	wanted := metaFor(app, rel)
 	if metaExists && meta.Repo != app.Repo {
-		return "", fmt.Errorf("installed from %s, but the catalog now points to %s; refusing to switch projects", meta.Repo, app.Repo)
+		return "", fmt.Errorf("installed from %s, but the manifest now points to %s; refusing to switch projects", meta.Repo, app.Repo)
+	}
+	if metaExists && meta.Source != app.Source {
+		return "", fmt.Errorf("installed from %s, but this source resolves to %s; refusing to switch sources (remove %s and %s to switch)", meta.Source, app.Source, filepath.Base(metaPath), filepath.Base(appPath))
 	}
 
 	if metaExists && exists {

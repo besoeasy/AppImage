@@ -37,8 +37,7 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	client := store.New(store.Options{
-		AppsURL: catalog.AppsURL,
-		Out:     stdout,
+		Out: stdout,
 	})
 
 	workDir, err := os.Getwd()
@@ -60,27 +59,35 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		if len(args) != 1 {
 			return errors.New("too many arguments; run 'appimage help'")
 		}
-		if !catalog.ValidName(arg) {
-			return fmt.Errorf("invalid app name %q; run 'appimage help'", arg)
+		if _, err := catalog.ParseSource(arg); err != nil {
+			return err
 		}
 		return client.Install(ctx, workDir, arg)
 	}
 }
 
 func printHelp(w io.Writer) {
-	fmt.Fprintf(w, `appimage %s - verified AppImage installs and updates
+	fmt.Fprintf(w, `appimage %s - AppImage installs and updates from any source
 
 Usage:
-  appimage <app-name>   Download an app into the current directory
+  appimage <source>     Download an app into the current directory
   appimage update       Update the apps in the current directory
   appimage help         Show this help
   appimage --version    Show version
+
+Sources (repositories or URLs containing appimage.json):
+  github.com/owner/repo
+  owner/repo
+  https://github.com/owner/repo
+  https://example.com/path/appimage.json
 
 Installed files:
   <app-name>.AppImage
   <app-name>-meta.json
 
-Downloads are verified against the catalog before installation.
+Downloads are verified against the source's appimage.json before
+installation. Updates keep following the source recorded at install time,
+so only install from sources you trust.
 Source: %s
 `, version, catalog.RepositoryURL)
 }

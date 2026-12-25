@@ -24,8 +24,8 @@ func (e *HTTPError) Error() string {
 	return fmt.Sprintf("GET %s: unexpected HTTP status %d", e.URL, e.StatusCode)
 }
 
-// Fetcher downloads files over HTTPS. The catalog is trusted from this
-// GitHub repository; AppImage downloads are verified by SHA-256.
+// Fetcher downloads files over HTTPS. AppImage downloads are verified by
+// the SHA-256 values pinned in the source's appimage.json manifest.
 type Fetcher struct {
 	client *http.Client
 }
@@ -74,16 +74,13 @@ func (f *Fetcher) HTTPClient() *http.Client {
 	return f.client
 }
 
-// GetApp downloads and parses one app entry (<appsURL>/<name>/info.json)
-// over HTTPS.
-func (f *Fetcher) GetApp(ctx context.Context, appsURL, name string) (App, error) {
-	if !ValidName(name) {
-		return App{}, fmt.Errorf("invalid app name %q", name)
-	}
+// GetManifest downloads and parses the appimage.json at rawURL over HTTPS.
+// When expectedName is non-empty the manifest's name must match it. The
+// returned App's Source is rawURL.
+func (f *Fetcher) GetManifest(ctx context.Context, rawURL, expectedName string) (App, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	url := strings.TrimSuffix(appsURL, "/") + "/" + name + "/info.json"
-	data, err := f.get(ctx, url, MaxInfoBytes, "application/json")
+	data, err := f.get(ctx, rawURL, MaxInfoBytes, "application/json")
 	if err != nil {
 		return App{}, err
 	}
@@ -91,10 +88,33 @@ func (f *Fetcher) GetApp(ctx context.Context, appsURL, name string) (App, error)
 	if err != nil {
 		return App{}, err
 	}
-	if app.Name != name {
-		return App{}, fmt.Errorf("catalog entry %q does not match requested app %q", app.Name, name)
+	if expectedName != "" && app.Name != expectedName {
+		return App{}, fmt.Errorf("manifest at %s is for app %q, not %q", rawURL, app.Name, expectedName)
 	}
+	app.Source = rawURL
 	return app, nil
+}
+
+// ResolveSource fetches the appimage.json for a repository source, trying
+// the pinned branch or main then master. A 404 on one candidate moves to
+// the next; any other error aborts. The returned App's Source is the URL
+// that served the manifest.
+func (f *Fetcher) ResolveSource(ctx context.Context, src Source, bases map[string]string) (App, error) {
+	urls := src.Candidates(bases)
+	var lastErr error
+	for _, rawURL := range urls {
+		app, err := f.GetManifest(ctx, rawURL, "")
+		if err == nil {
+			return app, nil
+		}
+		var httpErr *HTTPError
+		if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
+			lastErr = err
+			continue
+		}
+		return App{}, err
+	}
+	return App{}, fmt.Errorf("no appimage.json found in source (tried %s): %w", strings.Join(urls, ", "), lastErr)
 }
 
 func (f *Fetcher) get(ctx context.Context, rawURL string, maxBytes int64, accept string) ([]byte, error) {

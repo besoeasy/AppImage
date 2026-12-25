@@ -76,6 +76,9 @@ func (u *ui) startDownload(app catalog.App, rel catalog.Release) {
 	var b strings.Builder
 	fmt.Fprintf(&b, "\n\x1b[1m%s\x1b[0m \x1b[2m%s · %s\x1b[0m\n", app.Name, app.Version, rel.Arch)
 	fmt.Fprintf(&b, "  \x1b[2mrepo\x1b[0m    %s\n", fit(app.Repo, u.width-10))
+	if app.Source != "" {
+		fmt.Fprintf(&b, "  \x1b[2mmanifest\x1b[0m %s\n", fit(app.Source, u.width-14))
+	}
 	fmt.Fprintf(&b, "  \x1b[2msource\x1b[0m  %s\n", fit(source, u.width-10))
 	io.WriteString(u.w, b.String())
 }

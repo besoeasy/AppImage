@@ -13,7 +13,7 @@ func TestUpdateConvergesAppsToCatalog(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
 	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 
@@ -57,7 +57,7 @@ func TestUpdateSkipsLocallyModifiedApp(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
 	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	appPath := filepath.Join(work, "demo.AppImage")
@@ -87,7 +87,7 @@ func TestUpdateKeepsOldVersionOnChecksumFailure(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
 	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	bad := env.app("demo", "2.0.0", "demo-v2")
@@ -116,7 +116,7 @@ func TestUpdateRefusesRepoSwitch(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
 	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	moved := env.app("demo", "2.0.0", "demo-v2")
@@ -139,7 +139,7 @@ func TestUpdateRecoversStaleMetadata(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
 	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	// Simulate a crash after replacing the AppImage but before updating meta.
@@ -165,10 +165,10 @@ func TestUpdateBrokenMetaDoesNotStopOthers(t *testing.T) {
 	work := t.TempDir()
 	env.setApps(env.app("good", "1.0.0", "good-v1"), env.app("broken", "1.0.0", "broken-v1"))
 	client := env.client(&bytes.Buffer{})
-	if err := client.Install(context.Background(), work, "good"); err != nil {
+	if err := client.Install(context.Background(), work, "example/good"); err != nil {
 		t.Fatal(err)
 	}
-	if err := client.Install(context.Background(), work, "broken"); err != nil {
+	if err := client.Install(context.Background(), work, "example/broken"); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.WriteFile(filepath.Join(work, "broken-meta.json"), []byte("{not json"), 0o644); err != nil {

@@ -12,7 +12,7 @@ import (
 )
 
 // Update brings every app managed by *-meta.json in workDir up to date with
-// the catalog.
+// the appimage.json at the source recorded in its metadata.
 func (c *Client) Update(ctx context.Context, workDir string) error {
 	metaFiles, err := scanMetaFiles(workDir)
 	if err != nil {
@@ -27,11 +27,11 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 	} else {
 		c.printf("Updating %d app(s) in %s\n", len(metaFiles), workDir)
 		for _, file := range metaFiles {
-			name, err := resolveMeta(workDir, file)
+			name, meta, err := resolveMeta(workDir, file)
 			var app catalog.App
 			var rel catalog.Release
 			if err == nil {
-				app, err = c.fetchApp(ctx, name)
+				app, err = c.fetchManifest(ctx, meta.Source, meta.Name)
 			}
 			if err == nil {
 				rel, err = releaseFor(app)
@@ -64,16 +64,17 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 }
 
 // resolveMeta validates the app name and sidecar file for a scanned entry.
-func resolveMeta(workDir, file string) (string, error) {
+func resolveMeta(workDir, file string) (string, Meta, error) {
 	name := strings.TrimSuffix(file, metaSuffix)
 	if !catalog.ValidName(name) {
-		return name, fmt.Errorf("invalid app name %q", name)
+		return name, Meta{}, fmt.Errorf("invalid app name %q", name)
 	}
-	if _, err := readMeta(filepath.Join(workDir, file), name); err != nil {
+	meta, err := readMeta(filepath.Join(workDir, file), name)
+	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
-			return name, errors.New("metadata file disappeared")
+			return name, Meta{}, errors.New("metadata file disappeared")
 		}
-		return name, err
+		return name, Meta{}, err
 	}
-	return name, nil
+	return name, meta, nil
 }

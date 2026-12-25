@@ -17,7 +17,7 @@ func TestHelpOutput(t *testing.T) {
 			t.Fatalf("run(%v) = %v", args, err)
 		}
 		text := out.String()
-		for _, want := range []string{"appimage " + version, "appimage <app-name>", "appimage update", "appimage help", "appimage --version", catalog.RepositoryURL} {
+		for _, want := range []string{"appimage " + version, "appimage <source>", "appimage update", "appimage help", "appimage --version", catalog.RepositoryURL} {
 			if !strings.Contains(text, want) {
 				t.Fatalf("help(%v) missing %q:\n%s", args, want, text)
 			}
@@ -49,8 +49,9 @@ func TestArgumentErrors(t *testing.T) {
 		{[]string{"--version", "extra"}, "usage: appimage version"},
 		{[]string{"demo", "extra"}, "too many arguments"},
 		{[]string{"-x"}, "unknown option"},
-		{[]string{"../demo"}, "invalid app name"},
-		{[]string{"Update"}, "invalid app name"},
+		{[]string{"../demo"}, "invalid source"},
+		{[]string{"demo"}, "invalid source"},
+		{[]string{"Update"}, "invalid source"},
 	}
 	for _, tt := range tests {
 		var out bytes.Buffer

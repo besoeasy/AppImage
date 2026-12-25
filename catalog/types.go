@@ -1,6 +1,6 @@
-// Package catalog defines the app catalog shared by the client and the
-// catalog builder. The catalog is served from this GitHub repository over
-// HTTPS; downloads are verified against the SHA-256 values it pins.
+// Package catalog defines the app manifest published by install sources.
+// A source is any repository or URL containing an appimage.json manifest;
+// downloads are verified against the SHA-256 values that manifest pins.
 package catalog
 
 import (
@@ -15,12 +15,6 @@ import (
 
 // RepositoryURL is the project homepage, shown in clients' help output.
 const RepositoryURL = "https://github.com/besoeasy/AppImage"
-
-// AppsURL is the base URL of the per-app catalog entries
-// (<AppsURL>/<name>/info.json) in this GitHub repository. It can be
-// overridden at build time with
-// -ldflags "-X github.com/besoeasy/AppImage/catalog.AppsURL=value".
-var AppsURL = "https://raw.githubusercontent.com/besoeasy/AppImage/main/apps"
 
 var supportedArchitectures = map[string]bool{
 	"x86_64":  true,
@@ -42,12 +36,17 @@ type Release struct {
 	SHA256 string `json:"sha256"`
 }
 
-// App is one catalog entry, sourced from apps/<name>/info.json.
+// App is one appimage.json manifest fetched from a source.
 type App struct {
 	Name     string    `json:"name"`
 	Repo     string    `json:"repo"`
 	Version  string    `json:"version"`
 	Releases []Release `json:"releases"`
+
+	// Source is the resolved manifest URL this entry was fetched from. It
+	// is set by the fetcher and is not part of the manifest schema; the
+	// store records it so updates keep following the same source.
+	Source string `json:"-"`
 }
 
 // RuntimeArch returns the catalog architecture name for the current binary.

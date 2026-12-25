@@ -18,7 +18,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	var out bytes.Buffer
 	c := env.client(&out)
 
-	if err := c.Install(context.Background(), work, "demo"); err != nil {
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "demo: installed 1.0.0") {
@@ -46,10 +46,13 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	if meta.Name != "demo" || meta.Repo != app.Repo || meta.Version != "1.0.0" || meta.Arch != mustArch(t) || meta.SHA256 != app.Releases[0].SHA256 {
 		t.Fatalf("unexpected meta: %+v", meta)
 	}
+	if !strings.HasSuffix(meta.Source, "/example/demo/main/appimage.json") {
+		t.Fatalf("meta source = %q, want the resolved manifest URL", meta.Source)
+	}
 	assertOnlyFiles(t, work, "demo.AppImage", "demo-meta.json")
 
 	out.Reset()
-	if err := c.Install(context.Background(), work, "demo"); err != nil {
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "demo: up to date (1.0.0)") {
@@ -67,7 +70,7 @@ func TestInstallRefusesUnmanagedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := env.client(&bytes.Buffer{})
-	err := c.Install(context.Background(), work, "demo")
+	err := c.Install(context.Background(), work, "example/demo")
 	if err == nil || !strings.Contains(err.Error(), "not managed by appimage") {
 		t.Fatalf("Install() error = %v", err)
 	}
@@ -91,7 +94,7 @@ func TestInstallRejectsSymlinkedTarget(t *testing.T) {
 		t.Fatal(err)
 	}
 	c := env.client(&bytes.Buffer{})
-	if err := c.Install(context.Background(), work, "demo"); err == nil || !strings.Contains(err.Error(), "not a regular file") {
+	if err := c.Install(context.Background(), work, "example/demo"); err == nil || !strings.Contains(err.Error(), "not a regular file") {
 		t.Fatalf("Install() error = %v", err)
 	}
 	data, _ := os.ReadFile(victim)
@@ -107,7 +110,7 @@ func TestInstallRejectsChecksumMismatchAndCleansUp(t *testing.T) {
 	env.setApps(app)
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
-	err := c.Install(context.Background(), work, "demo")
+	err := c.Install(context.Background(), work, "example/demo")
 	if err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
 		t.Fatalf("Install() error = %v", err)
 	}
@@ -119,11 +122,51 @@ func TestInstallUnknownApp(t *testing.T) {
 	env.emptyIndex()
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
-	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "404") {
+	if err := c.Install(context.Background(), work, "example/missing"); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("Install() error = %v", err)
 	}
-	if err := c.Install(context.Background(), work, "help"); err == nil || !strings.Contains(err.Error(), "invalid app name") {
+	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "invalid source") {
+		t.Fatalf("Install(bare name) error = %v", err)
+	}
+	if err := c.Install(context.Background(), work, "help"); err == nil || !strings.Contains(err.Error(), "invalid source") {
 		t.Fatalf("Install(help) error = %v", err)
+	}
+}
+
+func TestInstallFallsBackToMasterBranch(t *testing.T) {
+	env := newTestEnv(t)
+	app := env.app("demo", "1.0.0", "demo-content")
+	env.setManifestAt("/example/demo/master/appimage.json", app)
+	work := t.TempDir()
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
+		t.Fatal(err)
+	}
+	meta, err := readMeta(filepath.Join(work, "demo-meta.json"), "demo")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasSuffix(meta.Source, "/example/demo/master/appimage.json") {
+		t.Fatalf("meta source = %q, want the master manifest URL", meta.Source)
+	}
+}
+
+func TestInstallRefusesSourceSwitch(t *testing.T) {
+	env := newTestEnv(t)
+	app := env.app("demo", "1.0.0", "demo-v1")
+	env.setApps(app)
+	work := t.TempDir()
+	c := env.client(&bytes.Buffer{})
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
+		t.Fatal(err)
+	}
+	env.setManifestAt("/other/demo/main/appimage.json", env.app("demo", "2.0.0", "demo-v2"))
+	err := c.Install(context.Background(), work, "other/demo")
+	if err == nil || !strings.Contains(err.Error(), "refusing to switch sources") {
+		t.Fatalf("Install() error = %v", err)
+	}
+	data, _ := os.ReadFile(filepath.Join(work, "demo.AppImage"))
+	if string(data) != "demo-v1" {
+		t.Fatalf("app was replaced across sources: %q", data)
 	}
 }
 
@@ -133,7 +176,7 @@ func TestInstallRestoresMissingManagedFile(t *testing.T) {
 	env.setApps(app)
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
-	if err := c.Install(context.Background(), work, "demo"); err != nil {
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	if err := os.Remove(filepath.Join(work, "demo.AppImage")); err != nil {
@@ -141,7 +184,7 @@ func TestInstallRestoresMissingManagedFile(t *testing.T) {
 	}
 	var out bytes.Buffer
 	c = env.client(&out)
-	if err := c.Install(context.Background(), work, "demo"); err != nil {
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), "missing file restored") {
@@ -204,7 +247,7 @@ func TestInstallMissingArchitecture(t *testing.T) {
 	app.Releases[0].Arch = other
 	env.setApps(app)
 	c := env.client(&bytes.Buffer{})
-	if err := c.Install(context.Background(), t.TempDir(), "demo"); err == nil || !strings.Contains(err.Error(), "no release for") {
+	if err := c.Install(context.Background(), t.TempDir(), "example/demo"); err == nil || !strings.Contains(err.Error(), "no release for") {
 		t.Fatalf("Install() error = %v", err)
 	}
 }

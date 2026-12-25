@@ -1,8 +1,8 @@
 # AppImage
 
-**Verified AppImages for Linux, installed and updated with one command.**
+**AppImages from any source repository, installed and updated with one command.**
 
-Get AppImages directly from their open-source projects on GitHub — no mirrors, no re-uploads. Every app is checked by a maintainer and pinned to an exact version and checksum, verified again on your machine before install, and kept up to date with `appimage update`.
+Point `appimage` at a repository containing an `appimage.json` manifest — for example `appimage github.com/appimagefinder/opencode` — and it fetches that manifest, downloads the AppImage it pins for your architecture directly from the project's release, verifies its SHA-256, and installs it. `appimage update` re-fetches the same source, so apps stay current without a central catalog.
 
 <img src="docs/demo.gif" alt="Terminal demo: install firefox and helium with appimage, list them, then run appimage update" width="720">
 
@@ -56,35 +56,60 @@ Each block adds the signed repository and installs `appimage`, so `apt upgrade` 
 
 ## How it works
 
-1. You name an app: `appimage firefox`.
-2. `appimage` downloads it **directly from the project's GitHub release** for your architecture — nothing is mirrored or re-hosted.
-3. The app's entry is fetched from this GitHub repository over HTTPS, and the download's SHA-256 is checked against the pinned value before install. A mismatch is discarded, never installed.
-4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the catalog, and only the ones that changed are updated.
+1. You name a source: `appimage github.com/owner/repo`. Also accepted: `owner/repo`, full repository URLs on GitHub, GitLab, Codeberg, and Bitbucket (optionally `@branch`-pinned), or a direct `https://…/appimage.json` URL on any host.
+2. `appimage` fetches `appimage.json` from the source's root (`main`, then `master`, unless pinned) and records its exact URL next to the installed app.
+3. It downloads the release for your architecture **directly from the manifest's URL** and checks the SHA-256 against the value pinned in the manifest. A mismatch is discarded, never installed.
+4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the manifest at its recorded source, and only the ones that changed are updated.
 
-Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified.
+Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified, and refuses to silently switch an app to a different source or upstream project.
 
 ## Usage
 
 ```bash
 cd ~/Apps
-appimage firefox       # install firefox here
-appimage helium        # ...and helium alongside it
-./firefox.AppImage     # run it
+appimage github.com/appimagefinder/opencode   # install opencode here
+./opencode.AppImage                          # run it
 
-appimage update        # update everything managed in this directory
+appimage update                              # update everything managed in this directory
 ```
 
 ## Security
 
-- The catalog is fetched over HTTPS from this GitHub repository; downloads are HTTPS-only and SHA-256-verified against the pinned checksums, installed atomically.
-- APT, DNF, and Arch repositories are GPG-signed, and `appimage` updates through your package manager — it never self-updates.
-- Honest limit: trust sits with this repository — whoever can commit the catalog decides what's pinned, and the signature chain is GitHub over HTTPS, nothing more. AppImages run unsandboxed with your privileges, so only install apps you trust.
+- Trust sits with the source you name: whoever controls that repository controls its `appimage.json` — the version, the download URL, and the pinned checksum. Only install from sources you trust; AppImages run unsandboxed with your privileges.
+- The recorded source is sticky: updates (and reinstalls) always follow the manifest URL captured at install time, the client refuses to switch sources or upstream projects, everything is HTTPS-only, and downloads are SHA-256-verified and installed atomically.
+- Honest limit: the checksum proves the download matches the manifest, not that the manifest or the AppImage is benign. When a project hosts its own `appimage.json`, trusting it is the same trust as downloading its release directly.
 
 ## For maintainers
 
-### Add an app
+### Publish an app as a source
 
-Create `apps/<name>/info.json` with the upstream repo, its version, and, per architecture, the GitHub release URL and its SHA-256. Clients fetch that file directly from this repository; the tests validate every committed entry.
+Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, Bitbucket, or anywhere reachable over HTTPS):
+
+```json
+{
+  "name": "opencode",
+  "repo": "https://github.com/anomalyco/opencode",
+  "version": "2.6.7",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-linux-x86_64.AppImage",
+      "sha256": "fb4107af00a74399028f8f3c12e747001c5897c6a40dba08a877c0fd96a276c2"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-linux-arm64.AppImage",
+      "sha256": "a58ad58ba092e8d37c2bced52ab8c5656b278c80474bef8451e3c95a258fced9"
+    }
+  ]
+}
+```
+
+- `name` is the local app name: the download is installed as `<name>.AppImage`.
+- `repo` is the upstream project URL; updates refuse if it ever changes.
+- `releases` holds one entry per architecture (`x86_64`, `aarch64`) with the HTTPS download URL and the SHA-256 of that file.
+
+Keep the manifest current as part of the release process — regenerate the checksums whenever the AppImages change. The manifest may live in the upstream repository itself or in a small wrapper repository pointing at the upstream releases; users install either with `appimage github.com/<owner>/<repo>`.
 
 ### Build and deploy the repository
 
@@ -106,4 +131,4 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-Layout: `main.go` is the client; `catalog/` holds the catalog logic (per-app `apps/<name>/info.json` fetched over HTTPS); `store/` installs and updates; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.
+Layout: `main.go` is the client; `catalog/` holds manifest parsing, source resolution, and HTTPS fetching; `store/` installs and updates from the recorded sources; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.

@@ -24,11 +24,12 @@ const (
 )
 
 // Meta is the sidecar file stored next to an installed AppImage. It is local
-// state used to list and verify managed files; the catalog remains the
-// authority for downloads.
+// state used to list and verify managed files; Source is the exact
+// appimage.json URL the app was installed from and updates follow it.
 type Meta struct {
 	Name    string `json:"name"`
 	Repo    string `json:"repo"`
+	Source  string `json:"source"`
 	Version string `json:"version"`
 	Arch    string `json:"arch"`
 	SHA256  string `json:"sha256"`
@@ -44,6 +45,9 @@ func validateMeta(meta Meta, expectedName string) error {
 	}
 	if err := catalog.ValidateHTTPSURL(meta.Repo); err != nil {
 		return fmt.Errorf("metadata repo: %w", err)
+	}
+	if err := catalog.ValidateHTTPSURL(meta.Source); err != nil {
+		return fmt.Errorf("metadata source %q is missing or invalid; reinstall the app from a source with appimage.json: %w", meta.Source, err)
 	}
 	if meta.Version == "" || len(meta.Version) > 128 || strings.TrimSpace(meta.Version) != meta.Version {
 		return errors.New("metadata version is invalid")
@@ -92,6 +96,7 @@ func metaFor(app catalog.App, rel catalog.Release) Meta {
 	return Meta{
 		Name:    app.Name,
 		Repo:    app.Repo,
+		Source:  app.Source,
 		Version: app.Version,
 		Arch:    rel.Arch,
 		SHA256:  rel.SHA256,
