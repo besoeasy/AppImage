@@ -61,7 +61,7 @@ Each block adds the signed repository and installs `appimage`, so `apt upgrade` 
 3. It downloads the release for your architecture **directly from the manifest's URL** and checks the SHA-256 against the value pinned in the manifest. A mismatch is discarded, never installed.
 4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the manifest at its recorded source, and only the ones that changed are updated.
 
-Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified, and refuses to silently switch an app to a different source or upstream project.
+Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified, and refuses to silently switch an app to a different source.
 
 ## Usage
 
@@ -79,7 +79,7 @@ appimage update                              # update everything managed in this
 ## Security
 
 - Trust sits with the source you name: whoever controls that repository controls its `appimage.json` — the version, the download URL, and the pinned checksum. Only install from sources you trust; AppImages run unsandboxed with your privileges.
-- The recorded source is sticky: updates (and reinstalls) always follow the manifest URL captured at install time, the client refuses to switch sources or upstream projects, everything is HTTPS-only, and downloads are SHA-256-verified and installed atomically. Because the manifest carries no name, a source cannot choose its local filename — the name comes from the source you typed and your confirmation.
+- The recorded source is sticky: updates (and reinstalls) always follow the manifest URL captured at install time, the client refuses to switch sources, everything is HTTPS-only, and downloads are SHA-256-verified and installed atomically. Because the manifest carries no name, a source cannot choose its local filename — the name comes from the source you typed and your confirmation.
 - Honest limit: the checksum proves the download matches the manifest, not that the manifest or the AppImage is benign. When a project hosts its own `appimage.json`, trusting it is the same trust as downloading its release directly.
 
 ## For maintainers
@@ -90,7 +90,6 @@ Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, 
 
 ```json
 {
-  "repo": "https://github.com/anomalyco/opencode",
   "version": "2.6.7",
   "releases": [
     {
@@ -108,7 +107,7 @@ Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, 
 ```
 
 - The manifest deliberately has no `name` field: users pick the local app name at install time (automatic by default, or `<name>=<source>`), and it is recorded in their sidecar metadata. The schema is strict — unknown fields, including `name`, are rejected, so publish exactly the fields shown above.
-- `repo` is the upstream project URL; updates refuse if it ever changes.
+- There is no upstream field either: the source repository you name is the anchor — it is recorded in the metadata (`repo`, plus the exact resolved `source` URL) and updates follow it, refusing to switch sources.
 - `releases` holds one entry per architecture (`x86_64`, `aarch64`) with the HTTPS download URL and the SHA-256 of that file.
 
 Keep the manifest current as part of the release process — regenerate the checksums whenever the AppImages change. The manifest may live in the upstream repository itself or in a small wrapper repository pointing at the upstream releases; users install either with `appimage github.com/<owner>/<repo>`.

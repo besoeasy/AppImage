@@ -33,6 +33,7 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 			}
 			if err == nil {
 				app.Name = meta.Name
+				app.SourceRepo = meta.Repo
 			}
 			if err == nil {
 				rel, err = releaseFor(app)

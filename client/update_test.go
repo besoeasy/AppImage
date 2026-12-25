@@ -112,29 +112,6 @@ func TestUpdateKeepsOldVersionOnChecksumFailure(t *testing.T) {
 	assertOnlyFiles(t, work, "demo-meta.json", "demo.AppImage")
 }
 
-func TestUpdateRefusesRepoSwitch(t *testing.T) {
-	env := newTestEnv(t)
-	work := t.TempDir()
-	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
-	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "example/demo"); err != nil {
-		t.Fatal(err)
-	}
-	moved := env.app("demo", "2.0.0", "demo-v2")
-	moved.Repo = "https://github.com/someone-else/demo"
-	env.setApps(moved)
-	var out bytes.Buffer
-	if err := env.client(&out).Update(context.Background(), work); err == nil {
-		t.Fatal("Update() switched repos")
-	}
-	if !strings.Contains(out.String(), "refusing to switch projects") {
-		t.Fatalf("output = %q", out.String())
-	}
-	data, _ := os.ReadFile(filepath.Join(work, "demo.AppImage"))
-	if string(data) != "demo-v1" {
-		t.Fatalf("app was replaced across repos: %q", data)
-	}
-}
-
 func TestUpdateRecoversStaleMetadata(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()

@@ -102,6 +102,7 @@ func (f *Fetcher) ResolveSource(ctx context.Context, src Source, bases map[strin
 	for _, rawURL := range urls {
 		app, err := f.GetManifest(ctx, rawURL)
 		if err == nil {
+			app.SourceRepo = src.WebURL()
 			return app, nil
 		}
 		var httpErr *HTTPError

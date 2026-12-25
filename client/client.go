@@ -255,9 +255,6 @@ func (c *Client) apply(ctx context.Context, workDir string, app App, rel Release
 		return "", fmt.Errorf("%s already exists and is not managed by appimage; move it or remove it first", filepath.Base(appPath))
 	}
 	wanted := metaFor(app, rel)
-	if metaExists && meta.Repo != app.Repo {
-		return "", fmt.Errorf("installed from %s, but the manifest now points to %s; refusing to switch projects", meta.Repo, app.Repo)
-	}
 	if metaExists && meta.Source != app.Source {
 		return "", fmt.Errorf("installed from %s, but this source resolves to %s; refusing to switch sources (remove %s and %s to switch)", meta.Source, app.Source, filepath.Base(metaPath), filepath.Base(appPath))
 	}

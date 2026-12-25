@@ -313,6 +313,17 @@ func sanitizeAppName(s string) string {
 	return out
 }
 
+// WebURL returns the human-facing repository URL for the source: the repo
+// the manifest is fetched from. For direct manifest URLs it is the URL
+// with the trailing /appimage.json removed. The client records this as
+// the sidecar metadata's repo field.
+func (s Source) WebURL() string {
+	if s.Direct != "" {
+		return strings.TrimSuffix(s.Direct, "/appimage.json")
+	}
+	return fmt.Sprintf("https://%s/%s/%s", s.Host, s.Owner, s.Repo)
+}
+
 // Candidates returns the manifest URLs to try, in order. Repository sources
 // try the pinned branch, or main then master. The bases map may override
 // the per-host raw base URL (used by tests).

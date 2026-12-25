@@ -22,8 +22,9 @@ const (
 )
 
 // Meta is the sidecar file stored next to an installed AppImage. It is local
-// state used to list and verify managed files; Source is the exact
-// appimage.json URL the app was installed from and updates follow it.
+// state used to list and verify managed files. Repo is the source
+// repository the app was installed from; Source is the exact resolved
+// appimage.json URL in it, and updates follow Source.
 type Meta struct {
 	Name    string `json:"name"`
 	Repo    string `json:"repo"`
@@ -93,7 +94,7 @@ func readMeta(path, expectedName string) (Meta, error) {
 func metaFor(app App, rel Release) Meta {
 	return Meta{
 		Name:    app.Name,
-		Repo:    app.Repo,
+		Repo:    app.SourceRepo,
 		Source:  app.Source,
 		Version: app.Version,
 		Arch:    rel.Arch,

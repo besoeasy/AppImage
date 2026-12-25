@@ -37,10 +37,11 @@ type Release struct {
 }
 
 // App is one appimage.json manifest fetched from a source. The manifest
-// deliberately carries no app name: the local name is chosen at install
-// time (see Source.SuggestedName) and recorded in the sidecar metadata.
+// deliberately carries no app name and no repo field: the local name is
+// chosen at install time (see Source.SuggestedName) and the recorded repo
+// is the source repository itself (see Source.WebURL); both live only in
+// the sidecar metadata.
 type App struct {
-	Repo     string    `json:"repo"`
 	Version  string    `json:"version"`
 	Releases []Release `json:"releases"`
 
@@ -48,10 +49,11 @@ type App struct {
 	// manifest is fetched. It is not part of the manifest schema.
 	Name string `json:"-"`
 
-	// Source is the resolved manifest URL this entry was fetched from. It
-	// is set by the fetcher and is not part of the manifest schema; the
-	// client records it so updates keep following the same source.
-	Source string `json:"-"`
+	// Source is the resolved manifest URL this entry was fetched from, and
+	// SourceRepo is the human-facing URL of the repository it was fetched
+	// from. Both are set by the fetcher and recorded in the metadata.
+	Source     string `json:"-"`
+	SourceRepo string `json:"-"`
 }
 
 // RuntimeArch returns the manifest architecture name for the current binary.
@@ -115,9 +117,6 @@ func ValidateHTTPSURL(raw string) error {
 
 // ValidateApp checks one manifest and its releases.
 func ValidateApp(app App) error {
-	if err := ValidateHTTPSURL(app.Repo); err != nil {
-		return fmt.Errorf("manifest repo: %w", err)
-	}
 	if app.Version == "" || len(app.Version) > 128 || strings.TrimSpace(app.Version) != app.Version {
 		return fmt.Errorf("manifest version must be a non-empty string without surrounding whitespace")
 	}

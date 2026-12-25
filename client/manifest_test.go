@@ -9,7 +9,6 @@ import (
 func testApp(name, arch, version, digest string) App {
 	return App{
 		Name:    name,
-		Repo:    "https://github.com/example/" + name,
 		Version: version,
 		Releases: []Release{{
 			Arch:   arch,
@@ -43,32 +42,32 @@ func TestParseInfoRejectsInvalid(t *testing.T) {
 	}{
 		{
 			name:    "name field rejected",
-			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"name":"foo","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unknown field",
 		},
 		{
 			name:    "unknown field",
-			body:    `{"repo":"https://example.com/r","ref":"https://example.com/f.AppImage","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"ref":"https://example.com/f.AppImage","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unknown field",
 		},
 		{
 			name:    "http url",
-			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"http://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"version":"1","releases":[{"arch":"x86_64","url":"http://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "must use https",
 		},
 		{
 			name:    "bad hash",
-			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"abc"}]}`,
+			body:    `{"version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"abc"}]}`,
 			wantErr: "sha256",
 		},
 		{
 			name:    "duplicate arch",
-			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"},{"arch":"x86_64","url":"https://example.com/g.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"},{"arch":"x86_64","url":"https://example.com/g.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "more than one x86_64",
 		},
 		{
 			name:    "unsupported arch",
-			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"riscv64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"version":"1","releases":[{"arch":"riscv64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unsupported architecture",
 		},
 	}

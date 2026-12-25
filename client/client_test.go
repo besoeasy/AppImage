@@ -43,7 +43,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if meta.Name != "demo" || meta.Repo != app.Repo || meta.Version != "1.0.0" || meta.Arch != mustArch(t) || meta.SHA256 != app.Releases[0].SHA256 {
+	if meta.Name != "demo" || meta.Repo != "https://github.com/example/demo" || meta.Version != "1.0.0" || meta.Arch != mustArch(t) || meta.SHA256 != app.Releases[0].SHA256 {
 		t.Fatalf("unexpected meta: %+v", meta)
 	}
 	if !strings.HasSuffix(meta.Source, "/example/demo/main/appimage.json") {

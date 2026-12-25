@@ -49,6 +49,9 @@ func TestResolveSource(t *testing.T) {
 	if got.Source != srv.URL+"/example/foo/main/appimage.json" {
 		t.Fatalf("Source = %q, want the resolved manifest URL", got.Source)
 	}
+	if got.SourceRepo != "https://github.com/example/foo" {
+		t.Fatalf("SourceRepo = %q, want the source repository URL", got.SourceRepo)
+	}
 }
 
 func TestResolveSourceFallsBackToMaster(t *testing.T) {

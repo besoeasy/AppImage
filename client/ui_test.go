@@ -25,9 +25,9 @@ func TestFancyDownloadHeaderAndVerified(t *testing.T) {
 	var buf bytes.Buffer
 	u := fancyUI(&buf)
 	app := App{
-		Name:    "firefox",
-		Repo:    "https://github.com/pkgforge-dev/Firefox-AppImage",
-		Version: "162.0.2",
+		Name:       "firefox",
+		SourceRepo: "https://github.com/pkgforge-dev/Firefox-AppImage",
+		Version:    "162.0.2",
 	}
 	rel := Release{
 		Arch:   "x86_64",

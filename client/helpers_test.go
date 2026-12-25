@@ -97,7 +97,6 @@ func (e *testEnv) app(name, version, content string) App {
 	e.setFile(fileName, []byte(content))
 	return App{
 		Name:    name,
-		Repo:    "https://github.com/example/" + name,
 		Version: version,
 		Releases: []Release{{
 			Arch:   mustArch(e.t),
