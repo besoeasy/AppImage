@@ -1,0 +1,12 @@
+{
+  "name": "pcsx2",
+  "repo": "https://github.com/PCSX2/pcsx2",
+  "version": "2.8.2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/PCSX2/pcsx2/releases/download/v2.8.2/pcsx2-v2.8.2-linux-appimage-x64-Qt.AppImage",
+      "sha256": "0c46bb6a88aa2782b10853a7b07cf3387ba99cbef2b966372cd2315b8571abea"
+    }
+  ]
+}

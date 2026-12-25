@@ -1,0 +1,17 @@
+{
+  "name": "musescore",
+  "repo": "https://github.com/musescore/MuseScore",
+  "version": "4.7.8",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-x86_64.AppImage",
+      "sha256": "afd44bd4917225b6ec6e7030ed2e9085250ac5f33e5ff617d7f9cdab7b4d5979"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/musescore/MuseScore/releases/download/v4.7.8/MuseScore-Studio-4.7.8.261202124-aarch64.AppImage",
+      "sha256": "384b02f16147eb1dcdf7f75fd41f6dbee8faaa1cd7aa0d2b9e396e1b6b204eba"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "zed",
+  "repo": "https://github.com/pkgforge-dev/Zed-AppImage",
+  "version": "1.33.0",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/Zed-AppImage/releases/download/v1.33.0%402026-12-22_1797964840/Zed-v1.33.0-anylinux-x86_64.AppImage",
+      "sha256": "cad973191a04afb5320dd8393a98d83bf9d138bc073390c7be7208bdc2a49e5e"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/pkgforge-dev/Zed-AppImage/releases/download/v1.33.0%402026-12-22_1797964840/Zed-v1.33.0-anylinux-aarch64.AppImage",
+      "sha256": "a1c11573686f3822a969cfe11b511dbc33416f837895ba059c63b564b2510708"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "pinta",
+  "repo": "https://github.com/pkgforge-dev/Pinta-AppImage",
+  "version": "3.1.2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/Pinta-AppImage/releases/download/3.1.2%402026-12-03_1796288121/Pinta-3.1.2-anylinux-x86_64.AppImage",
+      "sha256": "39f9dd99de16c9a328a41cbedee1b6511c16c3d5ad2b11241bf07f3e84a65dbb"
+    }
+  ]
+}

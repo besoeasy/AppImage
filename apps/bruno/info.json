@@ -1,0 +1,17 @@
+{
+  "name": "bruno",
+  "repo": "https://github.com/usebruno/bruno",
+  "version": "4.4.0",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_x86_64_linux.AppImage",
+      "sha256": "49f9b2e5c552a37522ccae240bf22bb9783213216e3b196297522808ebb191f9"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/usebruno/bruno/releases/download/v4.4.0/bruno_4.4.0_arm64_linux.AppImage",
+      "sha256": "24a162622c0351f7a00f22a05eaaa0f4e44af52df5f8c8e07d477fa1086337a0"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "deadbeef",
+  "repo": "https://github.com/pkgforge-dev/DeaDBeeF-AppImage",
+  "version": "1.10.4",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/DeaDBeeF-AppImage/releases/download/1.10.4%402026-12-22_1797965467/DeaDBeeF-1.10.4-anylinux-x86_64.AppImage",
+      "sha256": "4b847efd1dc20a18e12e339e10af29a5edfb9fe4b49722b5104a06a40269705a"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/pkgforge-dev/DeaDBeeF-AppImage/releases/download/1.10.4%402026-12-22_1797965467/DeaDBeeF-1.10.4-anylinux-aarch64.AppImage",
+      "sha256": "02091e1ec86cc5bd5b44b2f4afbd4b67d385a295b968ff81dc4016dd9825f995"
+    }
+  ]
+}

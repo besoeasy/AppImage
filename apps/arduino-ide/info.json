@@ -1,0 +1,12 @@
+{
+  "name": "arduino-ide",
+  "repo": "https://github.com/arduino/arduino-ide",
+  "version": "2.3.11",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/arduino/arduino-ide/releases/download/2.3.11/arduino-ide_2.3.11_Linux_64bit.AppImage",
+      "sha256": "f243f8f894ebec50cbdf0e4decc4f31dd16f22254250de6243eab80ed83d3a90"
+    }
+  ]
+}

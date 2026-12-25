@@ -1,0 +1,12 @@
+{
+  "name": "osu",
+  "repo": "https://github.com/ppy/osu",
+  "version": "2026.1223.1-lazer",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/ppy/osu/releases/download/2026.1223.1-lazer/osu.AppImage",
+      "sha256": "b839857532eece00f74c80863b87fc927bb818312c6e0c89d975de0f83e8993d"
+    }
+  ]
+}

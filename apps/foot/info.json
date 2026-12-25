@@ -1,0 +1,17 @@
+{
+  "name": "foot",
+  "repo": "https://github.com/pkgforge-dev/foot-AppImage",
+  "version": "1.29.0-2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/foot-AppImage/releases/download/1.29.0-2%402026-12-23_1798031550/Foot-1.29.0-2-anylinux-x86_64.AppImage",
+      "sha256": "973223026201e85253fec8e872bba5d237165ded1b721e926532831cf92045f8"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/pkgforge-dev/foot-AppImage/releases/download/1.29.0-2%402026-12-23_1798031550/Foot-1.29.0-2-anylinux-aarch64.AppImage",
+      "sha256": "9f9c212a4e40d5f03e01a063e95a24158004bf3b8cd0a010c75fdfcdf1ee8993"
+    }
+  ]
+}

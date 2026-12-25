@@ -1,0 +1,17 @@
+{
+  "name": "heroic",
+  "repo": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher",
+  "version": "2.22.4",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v2.22.4/Heroic-2.22.4-linux-x86_64.AppImage",
+      "sha256": "1664fc3c8e746325f049273272a0eae5a7f653bd3eb4534c2e2a26ef90086e99"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/Heroic-Games-Launcher/HeroicGamesLauncher/releases/download/v2.22.4/Heroic-2.22.4-linux-arm64.AppImage",
+      "sha256": "a637b2a1351607a6d0b955954a832d964ba261c9460398ac7bb3589e047fb58e"
+    }
+  ]
+}

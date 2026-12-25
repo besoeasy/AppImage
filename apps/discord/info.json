@@ -1,0 +1,12 @@
+{
+  "name": "discord",
+  "repo": "https://github.com/pkgforge-dev/Discord-AppImage",
+  "version": "1.0.176-2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/Discord-AppImage/releases/download/1.0.176-2%402026-12-22_1797965758/Discord-1.0.176-2-anylinux-x86_64.AppImage",
+      "sha256": "59a3fb64e0f10a135f94a982c8d1493827d7d7bf0d6abc47e7179302557e0453"
+    }
+  ]
+}

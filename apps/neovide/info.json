@@ -1,0 +1,12 @@
+{
+  "name": "neovide",
+  "repo": "https://github.com/neovide/neovide",
+  "version": "0.17.7",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/neovide/neovide/releases/download/0.17.7/neovide.AppImage",
+      "sha256": "a880059e974c0d87c43efb50ef250f9b51d6802067d3a614ad29af89370a7b07"
+    }
+  ]
+}

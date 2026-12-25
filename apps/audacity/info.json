@@ -1,0 +1,17 @@
+{
+  "name": "audacity",
+  "repo": "https://github.com/audacity/audacity",
+  "version": "4.0.2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-linux-4.0.2-x86_64.AppImage",
+      "sha256": "a5f8787aa13cdb500a60fc013403b986776876b960cca962bc6e7fff066172f3"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/audacity/audacity/releases/download/Audacity-4.0.2/audacity-linux-4.0.2-aarch64.AppImage",
+      "sha256": "88b1e16dd40a5b7d36bec5789b03f66bda34a7b964e19f338951bf6034d9db9c"
+    }
+  ]
+}

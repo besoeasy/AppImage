@@ -1,0 +1,12 @@
+{
+  "name": "owncloud",
+  "repo": "https://github.com/owncloud/client",
+  "version": "7.2.0",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/owncloud/client/releases/download/v7.2.0/ownCloud-7.2.0.20063-x86_64.AppImage",
+      "sha256": "f55abbfd69a6086cdf22ec9c421f409ae1a45bce291e770d363af4e94a7a8ba9"
+    }
+  ]
+}

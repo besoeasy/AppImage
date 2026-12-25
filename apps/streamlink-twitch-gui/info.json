@@ -1,0 +1,12 @@
+{
+  "name": "streamlink-twitch-gui",
+  "repo": "https://github.com/streamlink/streamlink-twitch-gui",
+  "version": "2.5.3",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/streamlink/streamlink-twitch-gui/releases/download/v2.5.3/streamlink-twitch-gui-v2.5.3-x86_64.AppImage",
+      "sha256": "e8ab7041246c8edc28e800264e6119b2e494b9774e96c008e9f0f8cc19ef9e7b"
+    }
+  ]
+}

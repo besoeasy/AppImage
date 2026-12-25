@@ -1,0 +1,12 @@
+{
+  "name": "stirling-pdf",
+  "repo": "https://github.com/Stirling-Tools/Stirling-PDF",
+  "version": "3.6.3",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/Stirling-Tools/Stirling-PDF/releases/download/v3.6.3/Stirling-PDF-linux-x86_64.AppImage",
+      "sha256": "3ae215e7d248030b4d66a5b3cf13309030a16dfb9938b0a61e60a1bef894b0a3"
+    }
+  ]
+}

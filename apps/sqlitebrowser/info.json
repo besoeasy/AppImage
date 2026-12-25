@@ -1,0 +1,12 @@
+{
+  "name": "sqlitebrowser",
+  "repo": "https://github.com/sqlitebrowser/sqlitebrowser",
+  "version": "3.13.1",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/sqlitebrowser/sqlitebrowser/releases/download/v3.13.1/DB.Browser.for.SQLite-v3.13.1-x86.64-v2.AppImage",
+      "sha256": "c2fd0c27c84777747527e1b28deccc824bc88eeb47f36a9575bf1ba0a5a38453"
+    }
+  ]
+}

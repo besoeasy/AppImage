@@ -1,0 +1,12 @@
+{
+  "name": "obsidian",
+  "repo": "https://github.com/obsidianmd/obsidian-releases",
+  "version": "1.16.2",
+  "releases": [
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/obsidianmd/obsidian-releases/releases/download/v1.16.2/Obsidian-1.16.2-arm64.AppImage",
+      "sha256": "c51b0cc379c66987be663c8fd0e6bb6a7555cabe9051f290dc7a6b2e2cf5975d"
+    }
+  ]
+}

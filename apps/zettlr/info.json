@@ -1,0 +1,17 @@
+{
+  "name": "zettlr",
+  "repo": "https://github.com/Zettlr/Zettlr",
+  "version": "4.11.1",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/Zettlr/Zettlr/releases/download/v4.11.1/Zettlr-4.11.1-x86_64.AppImage",
+      "sha256": "226a949f4451732c65bdc527aabed02bb5ba7c522dd921c119102d786dd7c4c6"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/Zettlr/Zettlr/releases/download/v4.11.1/Zettlr-4.11.1-arm64.AppImage",
+      "sha256": "2313f1b09fdd401c1a1db1fda170a03c0dd7956501357adf2ad36d702d7143a0"
+    }
+  ]
+}

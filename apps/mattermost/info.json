@@ -1,0 +1,17 @@
+{
+  "name": "mattermost",
+  "repo": "https://github.com/mattermost/desktop",
+  "version": "6.4.3",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/mattermost/desktop/releases/download/v6.4.3/mattermost-desktop-6.4.3-linux-x86_64.AppImage",
+      "sha256": "0e1b481c1fd4a444bbd0da8f221d8fb195971402aab1497355ade40fa3034076"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/mattermost/desktop/releases/download/v6.4.3/mattermost-desktop-6.4.3-linux-arm64.AppImage",
+      "sha256": "3f31886720a8c13c5a4478f862aaef3676eaef14d16cc84d424706d74d1cb30d"
+    }
+  ]
+}

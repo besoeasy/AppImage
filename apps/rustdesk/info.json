@@ -1,0 +1,17 @@
+{
+  "name": "rustdesk",
+  "repo": "https://github.com/rustdesk/rustdesk",
+  "version": "1.5.5",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-x86_64.AppImage",
+      "sha256": "9ba9e4f84956ddbe72199876d2b14380eadef4c604a0e6d203367c0a91a46df3"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/rustdesk/rustdesk/releases/download/1.5.5/rustdesk-1.5.5-aarch64.AppImage",
+      "sha256": "41f31ea10069d0dc86a8bf12014d59525508ff4af98706ccf24785c37e0a6555"
+    }
+  ]
+}

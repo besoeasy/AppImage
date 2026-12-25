@@ -1,0 +1,17 @@
+{
+  "name": "standard-notes",
+  "repo": "https://github.com/standardnotes/app",
+  "version": "3.203.0",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/standardnotes/app/releases/download/%40standardnotes%2Fdesktop%403.203.0/standard-notes-3.203.0-linux-x86_64.AppImage",
+      "sha256": "fca8dca9f2bcf870efdb29032f4bae13c83f12b730d82a90a390cb2be8759d4a"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/standardnotes/app/releases/download/%40standardnotes%2Fdesktop%403.203.0/standard-notes-3.203.0-linux-arm64.AppImage",
+      "sha256": "f7ee0b38dc27f0610ee7d8b673945d0b2605bbd0272f44e103436080be3dc11e"
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "losslesscut",
+  "repo": "https://github.com/mifi/lossless-cut",
+  "version": "3.70.2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/mifi/lossless-cut/releases/download/v3.70.2/LosslessCut-linux-x86_64.AppImage",
+      "sha256": "e9ea00c9cf6cdda10db9d9cd13fc9ca10d61cdc046a60f5ee340db6643164a4a"
+    }
+  ]
+}

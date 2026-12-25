@@ -1,0 +1,12 @@
+{
+  "name": "flameshot",
+  "repo": "https://github.com/flameshot-org/flameshot",
+  "version": "15.0.0",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/flameshot-org/flameshot/releases/download/v15.0.0/Flameshot-15.0.0.x86_64.AppImage",
+      "sha256": "d84d44e5394ca3949d067b11bb2d94fafb6df51120e020598418ca1cc3ec3de2"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "logseq",
+  "repo": "https://github.com/logseq/logseq",
+  "version": "2.0.4",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/logseq/logseq/releases/download/2.0.4/Logseq-linux-x86_64-2.0.4.AppImage",
+      "sha256": "3d470c2b8b765bcbc3632b0b8801f3f7b2a41511283aaa434cd92a9a95748c7b"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/logseq/logseq/releases/download/2.0.4/Logseq-linux-arm64-2.0.4.AppImage",
+      "sha256": "b3e367704ba315bba0c14f44ba3a9b6f6e10138408ff2c0a7930d5e15266d62e"
+    }
+  ]
+}

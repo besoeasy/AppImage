@@ -1,0 +1,12 @@
+{
+  "name": "openscad",
+  "repo": "https://github.com/openscad/openscad",
+  "version": "2021.01",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/openscad/openscad/releases/download/openscad-2021.01/OpenSCAD-2021.01-x86_64.AppImage",
+      "sha256": "f758528f2cd213f773c7a105fb63bf3b45bf754b0f586fbb7c9cd653ffcd0882"
+    }
+  ]
+}

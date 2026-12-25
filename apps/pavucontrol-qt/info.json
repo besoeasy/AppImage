@@ -1,0 +1,17 @@
+{
+  "name": "pavucontrol-qt",
+  "repo": "https://github.com/pkgforge-dev/pavucontrol-qt-AppImage",
+  "version": "2.5.1-1",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/pavucontrol-qt-AppImage/releases/download/2.5.1-1%402026-12-02_1796197097/pavucontrol-qt-2.5.1-1-anylinux-x86_64.AppImage",
+      "sha256": "d0ef51049db4af006e47ae817a04ba96eb90b62c657242f75527398531c34d16"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/pkgforge-dev/pavucontrol-qt-AppImage/releases/download/2.5.1-1%402026-12-02_1796197097/pavucontrol-qt-2.5.1-1-anylinux-aarch64.AppImage",
+      "sha256": "e3ce015e60f0256e55326d1cfc9642ccb85fd3fe3a34fd68d95d8281bddc70d3"
+    }
+  ]
+}

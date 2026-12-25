@@ -1,0 +1,17 @@
+{
+  "name": "appimagelauncher",
+  "repo": "https://github.com/TheAssassin/AppImageLauncher",
+  "version": "3.0.0-beta-3",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/TheAssassin/AppImageLauncher/releases/download/v3.0.0-beta-3/appimagelauncher-lite-3.0.0-beta-2-gha287-x86_64.AppImage",
+      "sha256": "1f12b95b0bf6dd1dd251b7da55b656012bd51967cb36c3405849822667557be8"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/TheAssassin/AppImageLauncher/releases/download/v3.0.0-beta-3/appimagelauncher-lite-3.0.0-beta-2-gha287-aarch64.AppImage",
+      "sha256": "56d7e38c7bca298dc80ffe8f6c11712df81efb58d332d27548de02398ba92bd5"
+    }
+  ]
+}

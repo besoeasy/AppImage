@@ -1,0 +1,17 @@
+{
+  "name": "flacon",
+  "repo": "https://github.com/flacon/flacon",
+  "version": "13.0.2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/flacon/flacon/releases/download/v13.0.2/Flacon-13.0.2-x86_64.AppImage",
+      "sha256": "586376690c611aed76d6e06cd792a6e0233f37e089d3bf856dd417bc2aeb06cb"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/flacon/flacon/releases/download/v13.0.2/Flacon-13.0.2-aarch64.AppImage",
+      "sha256": "817c743d1f766d94a6ef09f4b436e693c8cdf5561ab90452420c2be84f78c2d3"
+    }
+  ]
+}

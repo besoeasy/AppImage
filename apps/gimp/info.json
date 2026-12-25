@@ -1,0 +1,17 @@
+{
+  "name": "gimp",
+  "repo": "https://github.com/pkgforge-dev/GIMP-AppImage",
+  "version": "3.2.8-2",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/pkgforge-dev/GIMP-and-PhotoGIMP-AppImage/releases/download/3.2.8-2%402026-12-22_1797951152/GIMP-3.2.8-2-anylinux-x86_64.AppImage",
+      "sha256": "03b7ab2f630afeee67605e4fc709a11b224828fba489108c70557291ec1d2842"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/pkgforge-dev/GIMP-and-PhotoGIMP-AppImage/releases/download/3.2.8-2%402026-12-22_1797951152/GIMP-3.2.8-2-anylinux-aarch64.AppImage",
+      "sha256": "5c0b85a17fa885b332e51b0afc5200ff7f9817ed5e30250f0857656cc7a5b454"
+    }
+  ]
+}

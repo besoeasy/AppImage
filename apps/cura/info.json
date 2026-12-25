@@ -1,0 +1,12 @@
+{
+  "name": "cura",
+  "repo": "https://github.com/Ultimaker/Cura",
+  "version": "5.14.1",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/Ultimaker/Cura/releases/download/5.14.1/UltiMaker-Cura-5.14.1-linux-X64.AppImage",
+      "sha256": "fd0979f43ae902caad727b39bd774d478138cb9aed95a8f2f011766d1daf94d8"
+    }
+  ]
+}

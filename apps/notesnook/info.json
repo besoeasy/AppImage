@@ -1,0 +1,17 @@
+{
+  "name": "notesnook",
+  "repo": "https://github.com/streetwriters/notesnook",
+  "version": "3.4.15",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/streetwriters/notesnook/releases/download/v3.4.15/notesnook_linux_x86_64.AppImage",
+      "sha256": "168a7c01ee351e2652a933cca82a17b5df33c3b70ba80cc466984f29770202c7"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/streetwriters/notesnook/releases/download/v3.4.15/notesnook_linux_arm64.AppImage",
+      "sha256": "49abd85999340d9770de87a5fa911e86966ed8e4aa42e075b5f143f2a3260d3e"
+    }
+  ]
+}

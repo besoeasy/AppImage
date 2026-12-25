@@ -1,0 +1,12 @@
+{
+  "name": "ferdium",
+  "repo": "https://github.com/ferdium/ferdium-app",
+  "version": "7.2.3",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/ferdium/ferdium-app/releases/download/v7.2.3/Ferdium-linux-Portable-7.2.3-x86_64.AppImage",
+      "sha256": "84775fd48a66ecf36457bec63ed7146f34314fe795075f75b9682e81109ee97b"
+    }
+  ]
+}
