@@ -30,9 +30,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	client := store.New(store.Options{
-		CatalogURL:       catalog.CatalogURL,
-		CatalogPublicKey: catalog.CatalogPublicKey,
-		Out:              stdout,
+		CatalogURL: catalog.CatalogURL,
+		Out:        stdout,
 	})
 
 	workDir, err := os.Getwd()
@@ -73,7 +72,7 @@ Installed files:
   <app-name>.AppImage
   <app-name>-meta.json
 
-Downloads are verified against a signed catalog before installation.
+Downloads are verified against the catalog before installation.
 Source: %s
 `, catalog.RepositoryURL)
 }

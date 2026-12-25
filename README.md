@@ -40,7 +40,7 @@ Each one-liner adds the signed repository and installs `appimage`, so `apt upgra
 
 1. You name an app: `appimage firefox`.
 2. `appimage` downloads it **directly from the project's GitHub release** for your architecture — nothing is mirrored or re-hosted.
-3. Before anything is installed, the signed catalog is verified (Ed25519) and the download's SHA-256 is checked against the pinned value. A mismatch is discarded, never installed.
+3. The catalog is fetched from this GitHub repository over HTTPS, and the download's SHA-256 is checked against the pinned value before install. A mismatch is discarded, never installed.
 4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the catalog, and only the ones that changed are updated.
 
 Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified.
@@ -58,21 +58,21 @@ appimage update        # update everything managed in this directory
 
 ## Security
 
-- The catalog is Ed25519-signed and verified against a key embedded in the binary before parsing; downloads are HTTPS-only and SHA-256-verified, installed atomically.
+- The catalog is fetched over HTTPS from this GitHub repository; downloads are HTTPS-only and SHA-256-verified against the pinned checksums, installed atomically.
 - APT, DNF, and Arch repositories are GPG-signed, and `appimage` updates through your package manager — it never self-updates.
-- Honest limit: the signature proves the maintainers approved those exact bytes, not that upstream signed them. AppImages run unsandboxed with your privileges, so only install apps you trust.
+- Honest limit: trust sits with this repository — whoever can commit the catalog decides what's pinned, and the signature chain is GitHub over HTTPS, nothing more. AppImages run unsandboxed with your privileges, so only install apps you trust.
 
 ## For maintainers
 
 ### Add an app
 
-Create `apps/<name>/info.json` with the upstream repo and, per architecture, the GitHub release URL and its SHA-256. Then rebuild and sign the catalog:
+Create `apps/<name>/info.json` with the upstream repo and, per architecture, the GitHub release URL and its SHA-256. Then rebuild the catalog:
 
 ```bash
-make catalog CATALOG_KEY=.keys/catalog.key
+make catalog
 ```
 
-This writes `dist/index.json` and `dist/index.json.sig`; the tests fail if the committed catalog doesn't match `apps/` and verify against the embedded key.
+This writes `dist/index.json` (committed to this repository, which is what clients fetch); the tests fail if it doesn't match `apps/`.
 
 ### Build and deploy the repository
 
@@ -92,4 +92,4 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-Layout: `main.go` is the client; `catalog/` holds the signed-catalog logic; `store/` installs and updates; `cmd/catalog/` is the signing tool; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.
+Layout: `main.go` is the client; `catalog/` holds the catalog logic; `store/` installs and updates; `cmd/catalog/` regenerates the catalog index; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.

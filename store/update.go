@@ -12,7 +12,7 @@ import (
 )
 
 // Update brings every app managed by *-meta.json in workDir up to date with
-// the signed catalog.
+// the catalog.
 func (c *Client) Update(ctx context.Context, workDir string) error {
 	metaFiles, err := scanMetaFiles(workDir)
 	if err != nil {

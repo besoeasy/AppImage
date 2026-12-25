@@ -10,49 +10,8 @@ import (
 	"github.com/besoeasy/AppImage/catalog"
 )
 
-func TestKeygenSignAndBuild(t *testing.T) {
+func TestBuild(t *testing.T) {
 	dir := t.TempDir()
-	keyPath := filepath.Join(dir, "keys", "signing.key")
-	var out bytes.Buffer
-	if err := run([]string{"keygen", "-out", keyPath}, &out); err != nil {
-		t.Fatal(err)
-	}
-	info, err := os.Stat(keyPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if info.Mode().Perm() != 0o600 {
-		t.Fatalf("key mode = %o, want 600", info.Mode().Perm())
-	}
-	if err := run([]string{"keygen", "-out", keyPath}, &out); err == nil {
-		t.Fatal("keygen overwrote an existing key")
-	}
-
-	out.Reset()
-	if err := run([]string{"pubkey", "-key", keyPath}, &out); err != nil {
-		t.Fatal(err)
-	}
-	pub, err := catalog.ParsePublic(strings.TrimSpace(out.String()))
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	input := filepath.Join(dir, "manifest.json")
-	if err := os.WriteFile(input, []byte(`{"hello":"world"}`), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	if err := run([]string{"sign", "-key", keyPath, "-in", input}, &out); err != nil {
-		t.Fatal(err)
-	}
-	data, _ := os.ReadFile(input)
-	sig, err := os.ReadFile(input + ".sig")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := catalog.Verify(pub, data, string(sig)); err != nil {
-		t.Fatalf("signature from CLI did not verify: %v", err)
-	}
-
 	appsDir := filepath.Join(dir, "apps")
 	if err := os.MkdirAll(filepath.Join(appsDir, "demo"), 0o755); err != nil {
 		t.Fatal(err)
@@ -62,19 +21,16 @@ func TestKeygenSignAndBuild(t *testing.T) {
 		t.Fatal(err)
 	}
 	indexPath := filepath.Join(dir, "dist", "index.json")
-	if err := run([]string{"build", "-apps", appsDir, "-out", indexPath, "-key", keyPath}, &out); err != nil {
+	var out bytes.Buffer
+	if err := run([]string{"build", "-apps", appsDir, "-out", indexPath}, &out); err != nil {
 		t.Fatal(err)
 	}
 	indexData, err := os.ReadFile(indexPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	indexSig, err := os.ReadFile(indexPath + ".sig")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if err := catalog.Verify(pub, indexData, string(indexSig)); err != nil {
-		t.Fatalf("index signature did not verify: %v", err)
+	if _, err := os.Stat(indexPath + ".sig"); !os.IsNotExist(err) {
+		t.Fatalf("unexpected signature file: %v", err)
 	}
 	idx, err := catalog.ParseIndex(indexData)
 	if err != nil {

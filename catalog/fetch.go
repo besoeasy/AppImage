@@ -10,11 +10,8 @@ import (
 	"time"
 )
 
-const (
-	// MaxIndexBytes bounds the signed catalog size read into memory.
-	MaxIndexBytes = 10 << 20
-	maxSigBytes   = 8 << 10
-)
+// MaxIndexBytes bounds the catalog size read into memory.
+const MaxIndexBytes = 10 << 20
 
 // HTTPError reports a non-200 response from a catalog or asset URL.
 type HTTPError struct {
@@ -26,7 +23,8 @@ func (e *HTTPError) Error() string {
 	return fmt.Sprintf("GET %s: unexpected HTTP status %d", e.URL, e.StatusCode)
 }
 
-// Fetcher downloads and verifies signed files over HTTPS.
+// Fetcher downloads files over HTTPS. The catalog is trusted from this
+// GitHub repository; AppImage downloads are verified by SHA-256.
 type Fetcher struct {
 	client *http.Client
 }
@@ -79,32 +77,11 @@ func (f *Fetcher) HTTPClient() *http.Client {
 	return f.client
 }
 
-// GetSigned downloads dataURL and dataURL+".sig", then verifies the detached
-// Ed25519 signature with pubkey before returning the data.
-func (f *Fetcher) GetSigned(ctx context.Context, dataURL, pubkey string, maxBytes int64) ([]byte, error) {
-	pub, err := ParsePublic(pubkey)
-	if err != nil {
-		return nil, fmt.Errorf("signing public key is not configured: %w", err)
-	}
-	data, err := f.get(ctx, dataURL, maxBytes, "application/octet-stream")
-	if err != nil {
-		return nil, err
-	}
-	sig, err := f.get(ctx, dataURL+".sig", maxSigBytes, "text/plain")
-	if err != nil {
-		return nil, fmt.Errorf("download signature: %w", err)
-	}
-	if err := Verify(pub, data, string(sig)); err != nil {
-		return nil, fmt.Errorf("verify %s: %w", dataURL, err)
-	}
-	return data, nil
-}
-
-// GetIndex downloads, verifies, and parses the catalog index.
-func (f *Fetcher) GetIndex(ctx context.Context, indexURL, pubkey string) (Index, error) {
+// GetIndex downloads and parses the catalog index over HTTPS.
+func (f *Fetcher) GetIndex(ctx context.Context, indexURL string) (Index, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	data, err := f.GetSigned(ctx, indexURL, pubkey, MaxIndexBytes)
+	data, err := f.get(ctx, indexURL, MaxIndexBytes, "application/json")
 	if err != nil {
 		return Index{}, err
 	}

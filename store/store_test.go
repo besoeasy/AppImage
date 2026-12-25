@@ -102,20 +102,6 @@ func TestInstallRejectsSymlinkedTarget(t *testing.T) {
 	}
 }
 
-func TestInstallRejectsTamperedIndex(t *testing.T) {
-	env := newTestEnv(t)
-	app := env.app("demo", "1.0.0", "new-content")
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
-	env.tamperIndexSignature()
-	work := t.TempDir()
-	c := env.client(&bytes.Buffer{})
-	err := c.Install(context.Background(), work, "demo")
-	if err == nil || !strings.Contains(err.Error(), "signature verification failed") {
-		t.Fatalf("Install() error = %v", err)
-	}
-	assertOnlyFiles(t, work)
-}
-
 func TestInstallRejectsChecksumMismatchAndCleansUp(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "served-content")

@@ -25,7 +25,7 @@ const (
 )
 
 // Meta is the sidecar file stored next to an installed AppImage. It is local
-// state used to list and verify managed files; the signed catalog remains the
+// state used to list and verify managed files; the catalog remains the
 // authority for downloads.
 type Meta struct {
 	Schema  int    `json:"schema"`

@@ -1,8 +1,6 @@
 package catalog
 
 import (
-	"crypto/ed25519"
-	"encoding/base64"
 	"os"
 	"path/filepath"
 	"strings"
@@ -146,41 +144,4 @@ func TestValidateIndexRejectsSchemaAndDuplicates(t *testing.T) {
 	if err := ValidateIndex(dup); err == nil {
 		t.Fatal("duplicate app accepted")
 	}
-}
-
-func TestSignAndVerify(t *testing.T) {
-	pub, seed, err := GenerateKey()
-	if err != nil {
-		t.Fatal(err)
-	}
-	priv, err := ParsePrivate(EncodePrivate(seed))
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsedPub, err := ParsePublic(EncodePublic(pub))
-	if err != nil {
-		t.Fatal(err)
-	}
-	data := []byte("signed catalog bytes")
-	sig := Sign(priv, data)
-	if err := Verify(parsedPub, data, sig); err != nil {
-		t.Fatalf("Verify() = %v", err)
-	}
-	if err := Verify(parsedPub, []byte("tampered"), sig); err == nil {
-		t.Fatal("tampered data verified")
-	}
-	otherPub, _, _ := GenerateKey()
-	if err := Verify(otherPub, data, sig); err == nil {
-		t.Fatal("signature verified with wrong key")
-	}
-	if err := Verify(parsedPub, data, base64.StdEncoding.EncodeToString([]byte("short"))); err == nil {
-		t.Fatal("short signature accepted")
-	}
-	if _, err := ParsePrivate("not base64!"); err == nil {
-		t.Fatal("invalid private key accepted")
-	}
-	if _, err := ParsePublic("AAAA"); err == nil {
-		t.Fatal("short public key accepted")
-	}
-	var _ ed25519.PublicKey = parsedPub
 }

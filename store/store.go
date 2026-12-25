@@ -17,13 +17,12 @@ import (
 // MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
 const MaxDownloadBytes int64 = 4 << 30
 
-// Options configures a Client. URLs and public keys normally come from
-// the catalog package and can be overridden for tests.
+// Options configures a Client. CatalogURL normally comes from the catalog
+// package and can be overridden for tests.
 type Options struct {
-	CatalogURL       string
-	CatalogPublicKey string
-	HTTPClient       *http.Client
-	Out              io.Writer
+	CatalogURL string
+	HTTPClient *http.Client
+	Out        io.Writer
 }
 
 // Client performs verified installs and updates.
@@ -45,7 +44,7 @@ func (c *Client) printf(format string, args ...any) {
 }
 
 func (c *Client) fetchIndex(ctx context.Context) (catalog.Index, error) {
-	idx, err := c.fetcher.GetIndex(ctx, c.opts.CatalogURL, c.opts.CatalogPublicKey)
+	idx, err := c.fetcher.GetIndex(ctx, c.opts.CatalogURL)
 	if err != nil {
 		return catalog.Index{}, fmt.Errorf("fetch catalog: %w", err)
 	}

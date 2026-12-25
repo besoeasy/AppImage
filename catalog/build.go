@@ -70,7 +70,7 @@ func ReadInfoFile(path string) (App, error) {
 	return app, nil
 }
 
-// MarshalIndex returns the canonical pretty-printed bytes that get signed.
+// MarshalIndex returns the canonical pretty-printed bytes of an index.
 func MarshalIndex(idx Index) ([]byte, error) {
 	data, err := json.MarshalIndent(idx, "", "  ")
 	if err != nil {
@@ -79,8 +79,7 @@ func MarshalIndex(idx Index) ([]byte, error) {
 	return append(data, '\n'), nil
 }
 
-// ParseIndex decodes and validates an index. Signature verification must
-// happen before calling this on data from the network.
+// ParseIndex decodes and validates an index.
 func ParseIndex(data []byte) (Index, error) {
 	var idx Index
 	if err := json.Unmarshal(data, &idx); err != nil {
