@@ -12,6 +12,36 @@ appimage update      # bring every app in this directory up to date
 
 No hunting through release pages. No manually comparing checksums. No wondering whether the file you downloaded is the file the publisher intended. No forgetting to update until the old download is months stale.
 
+## Supported operating systems
+
+| Operating system | How you get `appimage` | Architectures |
+| --- | --- | --- |
+| Debian / Ubuntu | Signed APT repository (`.deb`) | `amd64`, `arm64` |
+| Fedora / RHEL | Signed DNF repository (`.rpm`) | `x86_64`, `aarch64` |
+| Arch Linux / Arch Linux ARM | Signed pacman repository | `x86_64`, `aarch64` |
+
+### Install in one line
+
+Debian / Ubuntu:
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings && curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null && curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null && sudo apt update && sudo apt install -y appimage
+```
+
+Fedora / RHEL:
+
+```bash
+sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo && sudo dnf install -y appimage
+```
+
+Arch Linux / Arch Linux ARM:
+
+```bash
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg && FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')" && sudo pacman-key --add /tmp/appimage.gpg && sudo pacman-key --lsign-key "$FPR" && curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null && sudo pacman -Syu appimage
+```
+
+Each one-liner adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated. Prefer to read each step first? See [Install](#install) below.
+
 ## Why people use AppImage
 
 AppImages are a great idea — portable, self-contained, work on any distro. Managing them by hand is the painful part:
