@@ -2,7 +2,51 @@
 
 <img src="docs/demo.gif" alt="Terminal demo: install firefox and helium with appimage, list them, then run appimage update" width="720">
 
-A small, signed AppImage store for Linux. One static binary installs and updates verified AppImages such as `firefox`, `helium`, `motrix`, `openchamber`, and `opencode` from a signed catalog.
+**AppImages without the homework.** One small, signed tool installs and updates verified AppImages on Linux — by name, in one command, with the download checked against a signed catalog before it ever touches your disk.
+
+```bash
+appimage firefox     # verified install into the current directory
+appimage update      # bring every app in this directory up to date
+./firefox.AppImage   # just run it
+```
+
+No hunting through release pages. No manually comparing checksums. No wondering whether the file you downloaded is the file the publisher intended. No forgetting to update until the old download is months stale.
+
+## Why people use AppImage
+
+AppImages are a great idea — portable, self-contained, work on any distro. Managing them by hand is the painful part:
+
+| The manual way | With `appimage` |
+| --- | --- |
+| Find the right release page, the right build, the right architecture | `appimage firefox` — correct build for your architecture, every time |
+| Download it, then copy and check a SHA-256 yourself (if one is even published) | Every byte is verified against the signed catalog's SHA-256 before install |
+| Hope the mirror or redirect served the real file | HTTPS-only downloads, on every redirect hop |
+| Re-download updates by hand, months later, maybe | `appimage update` refreshes everything in the directory, and reports what changed |
+| Accidentally overwrite a local file with a fresh download | Unmanaged or locally modified files are never overwritten |
+
+You keep everything good about AppImages — one file per app, run it from anywhere, delete it and it's gone — and lose the busywork and the risk.
+
+## Features at a glance
+
+- **Verified before it lands.** The catalog is Ed25519-signed and verified against a public key embedded in the binary *before* it is parsed. Each AppImage is then checked against its catalog SHA-256 while downloading, and only moved into place — atomically — once the checksum matches. A corrupt or tampered download never replaces a working app.
+- **One command to install, one to update.** `appimage <name>` installs; `appimage update` checks every app you manage in a directory and updates the ones that changed, with a summary (`2 updated, 3 up to date, 0 failed`).
+- **Portable and unprivileged.** Apps install into the directory you're in (`~/Apps` is a fine home for them). No `sudo` to install an app, no daemon, no account, no background service. Move the folder, move the apps.
+- **It respects your files.** `appimage` refuses to overwrite an AppImage it doesn't manage, one you've modified locally, or one whose upstream project changed underneath you. When in doubt, it says so and stops.
+- **Native on every major distro.** The client itself ships as signed `.deb`, `.rpm`, and Arch packages for `amd64`/`arm64` and `x86_64`/`aarch64` — Debian/Ubuntu, Fedora/RHEL, and Arch all install and update it through their normal package manager, alongside everything else (`apt upgrade`, `dnf upgrade`, `pacman -Syu`).
+- **One tiny static binary.** A single dependency-free Go binary at `/usr/bin/appimage`. It does not self-update — your package manager stays in charge of the tool that manages your apps.
+- **Signed end to end.** APT (`InRelease`/`Release.gpg`), DNF (signed `repomd.xml` and RPMs), and Arch (signed databases and packages) repositories are all GPG-signed, and the catalog your apps are verified against is signed separately. Two independent signatures stand in front of every install.
+
+## Available apps
+
+| Command | App | Upstream |
+| --- | --- | --- |
+| `appimage firefox` | Firefox (browser) | [pkgforge-dev/Firefox-AppImage](https://github.com/pkgforge-dev/Firefox-AppImage) |
+| `appimage helium` | Helium (browser) | [imputnet/helium-linux](https://github.com/imputnet/helium-linux) |
+| `appimage motrix` | Motrix (download manager) | [agalwood/Motrix](https://github.com/agalwood/Motrix) |
+| `appimage openchamber` | OpenChamber | [openchamber/openchamber](https://github.com/openchamber/openchamber) |
+| `appimage opencode` | OpenCode (desktop) | [anomalyco/opencode](https://github.com/anomalyco/opencode) |
+
+Each entry pins the exact version, download URL, and SHA-256 per architecture. The catalog is small and curated on purpose: every app in it is one someone actually vetted and pinned, not a scrape of everything on the internet.
 
 ## Install
 
@@ -75,7 +119,19 @@ appimage update        # update every app managed in this directory
 appimage help
 ```
 
-Installing writes `<name>.AppImage` and `<name>-meta.json` to the current directory. `appimage update` checks each `*-meta.json` against the catalog and updates apps whose version or hash changed. Available apps: `firefox`, `helium`, `motrix`, `openchamber`, `opencode`.
+Installing writes `<name>.AppImage` and `<name>-meta.json` to the current directory. `appimage update` checks each `*-meta.json` against the catalog and updates apps whose version or hash changed — and tells you exactly what it did: updated, up to date, or failed.
+
+That's the whole interface. Three commands, no config files, nothing to learn.
+
+## How verification works
+
+Every install passes the same three gates:
+
+1. **Signed catalog.** `appimage` fetches the catalog and verifies its Ed25519 signature against the public key embedded in the binary before parsing a single entry. A forged or altered catalog is rejected outright.
+2. **Verified download.** The AppImage is fetched over HTTPS only (every redirect hop included), hashed as it streams in, and compared against the SHA-256 pinned in the signed catalog. Mismatch means the download is discarded.
+3. **Atomic install.** Downloads land in a temporary file in the target directory and are renamed into place only after verification passes, so an interrupted download can never leave you with a half-written app.
+
+Around those gates: existing files are never clobbered unless `appimage` manages them and they bit-for-bit match what was installed, and a catalog entry that silently switched upstream projects is refused rather than followed.
 
 ## Catalog
 
@@ -106,7 +162,7 @@ This writes `dist/index.json` and `dist/index.json.sig`. The Go tests verify tha
 
 ## Build and deploy the package repository
 
-The repository is built and signed locally with Podman and deployed as a static folder to Cloudflare Pages. No CI or release service is used.
+The repository is built and signed locally with Podman and deployed as a static folder to Cloudflare Pages. No CI or release service is used — the private signing key never leaves the maintainer's machine, because no build service ever sees it.
 
 Requirements:
 
@@ -167,5 +223,10 @@ repo-push.sh                  local Podman build entrypoint
 - Existing unmanaged or locally modified AppImages are never overwritten.
 - APT metadata is GPG-signed (`InRelease` and `Release.gpg`); DNF metadata (`repomd.xml.asc`) and RPM packages are GPG-signed; Arch repository databases and packages are GPG-signed. Debian packages are verified through the signed APT metadata hashes.
 - The client has no self-update path.
+- The repository signing key is used locally only; it is never uploaded to a build service.
 
-The catalog signature proves the catalog maintainers approved those exact AppImage bytes. It does not prove the upstream project signed them, and AppImages run unsandboxed with your user privileges.
+Being straight about the limits matters as much as the features: the catalog signature proves the catalog maintainers approved those exact AppImage bytes — it does not prove the upstream project signed them. And like any AppImage, these run unsandboxed with your user privileges: `appimage` makes sure you got the bytes it vetted, not that those bytes are safe to run. Install only apps you trust, from a catalog you trust.
+
+---
+
+**Try it:** install the repository above, `cd ~/Apps`, and run `appimage firefox`. That's the entire onboarding.
