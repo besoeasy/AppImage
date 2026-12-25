@@ -1,0 +1,24 @@
+FROM docker.io/library/debian:13-slim
+
+ARG DEBIAN_FRONTEND=noninteractive
+ARG NFPM_VERSION=v2.42.0
+
+ENV GOTOOLCHAIN=local \
+    CGO_ENABLED=0
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        apt-utils \
+        ca-certificates \
+        createrepo-c \
+        dpkg-dev \
+        git \
+        gnupg \
+        golang-go \
+        libarchive-tools \
+        pacman-package-manager \
+        rpm \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN GOBIN=/usr/local/bin go install \
+    "github.com/goreleaser/nfpm/v2/cmd/nfpm@${NFPM_VERSION}"

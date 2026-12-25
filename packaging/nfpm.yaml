@@ -6,9 +6,9 @@ version_schema: none
 release: 1
 section: utils
 priority: optional
-maintainer: besoeasy <besoeasy@users.noreply.github.com>
+maintainer: AppImage Repository <appimage@besoeasy.com>
 description: Verified AppImage installer and updater
-homepage: https://github.com/besoeasy/AppImage
+homepage: https://appimage.besoeasy.com
 rpm:
   signature:
     key_file: ${REPO_SIGNING_KEY_FILE}

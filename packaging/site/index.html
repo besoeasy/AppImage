@@ -29,10 +29,14 @@ sudo dnf install -y appimage</code></pre>
 
   <h2>Arch</h2>
   <pre><code>curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')"
 sudo pacman-key --add /tmp/appimage.gpg
-sudo pacman-key --lsign-key 98FC8466E2868673CBD90CD863C519A4CBF34595
+sudo pacman-key --lsign-key "$FPR"
 curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null
 sudo pacman -Syu appimage</code></pre>
+
+  <h2>Direct packages</h2>
+  <p>Stable direct downloads are available under <code>/download/</code>: <code>appimage_amd64.deb</code>, <code>appimage_arm64.deb</code>, <code>appimage_x86_64.rpm</code>, <code>appimage_aarch64.rpm</code>, <code>appimage_x86_64.pkg.tar.zst</code>, and <code>appimage_aarch64.pkg.tar.zst</code>.</p>
 
   <p><a href="https://github.com/besoeasy/AppImage">Source and documentation</a></p>
 </body>
