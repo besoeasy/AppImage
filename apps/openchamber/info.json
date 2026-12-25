@@ -1,0 +1,18 @@
+{
+  "name": "openchamber",
+  "repo": "https://github.com/openchamber/openchamber",
+  "releases": [
+    {
+      "version": "2.12.0",
+      "arch": "x86_64",
+      "url": "https://github.com/openchamber/openchamber/releases/download/v2.12.0/OpenChamber-2.12.0-linux-x86_64.AppImage",
+      "sha256": "a4e9873611c86e7a99cde48ae1da3bb58b79048dc430dc7e53216177dbb2c44e"
+    },
+    {
+      "version": "2.12.0",
+      "arch": "aarch64",
+      "url": "https://github.com/openchamber/openchamber/releases/download/v2.12.0/OpenChamber-2.12.0-linux-arm64.AppImage",
+      "sha256": "567c0a0514859cb76bba6526247dbade792bcb018e836ac6f717221085d1410e"
+    }
+  ]
+}

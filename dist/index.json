@@ -1,7 +1,61 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-25T01:30:07Z",
+  "generated_at": "2026-12-25T02:03:16Z",
   "apps": [
+    {
+      "name": "helium",
+      "repo": "https://github.com/imputnet/helium-linux",
+      "releases": [
+        {
+          "version": "0.23.4.1",
+          "arch": "x86_64",
+          "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-x86_64.AppImage",
+          "sha256": "e99477eafdd4e6979c5cdc69651cca6a90468bd87b83c3e078a3ba295a03699b"
+        },
+        {
+          "version": "0.23.4.1",
+          "arch": "aarch64",
+          "url": "https://github.com/imputnet/helium-linux/releases/download/0.23.4.1/helium-0.23.4.1-arm64.AppImage",
+          "sha256": "20ee7e574f5e4f8ca475f22d32fb5cef9c3136c5132ba36f09543c004156d9b4"
+        }
+      ]
+    },
+    {
+      "name": "motrix",
+      "repo": "https://github.com/agalwood/Motrix",
+      "releases": [
+        {
+          "version": "2.7.2",
+          "arch": "x86_64",
+          "url": "https://github.com/agalwood/Motrix/releases/download/v2.7.2/Motrix-2.7.2-x86_64.AppImage",
+          "sha256": "ff619d93d984043438fc4f657e28c2fe4fba0f62572bbb97eb89a177a4a3d802"
+        },
+        {
+          "version": "2.7.2",
+          "arch": "aarch64",
+          "url": "https://github.com/agalwood/Motrix/releases/download/v2.7.2/Motrix-2.7.2-arm64.AppImage",
+          "sha256": "75bb9b86514a26754873cadc6382fb2f6cef2ddb19e103ce9b899d6e3a0cfde7"
+        }
+      ]
+    },
+    {
+      "name": "openchamber",
+      "repo": "https://github.com/openchamber/openchamber",
+      "releases": [
+        {
+          "version": "2.12.0",
+          "arch": "x86_64",
+          "url": "https://github.com/openchamber/openchamber/releases/download/v2.12.0/OpenChamber-2.12.0-linux-x86_64.AppImage",
+          "sha256": "a4e9873611c86e7a99cde48ae1da3bb58b79048dc430dc7e53216177dbb2c44e"
+        },
+        {
+          "version": "2.12.0",
+          "arch": "aarch64",
+          "url": "https://github.com/openchamber/openchamber/releases/download/v2.12.0/OpenChamber-2.12.0-linux-arm64.AppImage",
+          "sha256": "567c0a0514859cb76bba6526247dbade792bcb018e836ac6f717221085d1410e"
+        }
+      ]
+    },
     {
       "name": "opencode",
       "repo": "https://github.com/anomalyco/opencode",
