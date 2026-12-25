@@ -98,7 +98,7 @@ fi
 
 IMAGE="${BUILDER_IMAGE:-localhost/appimage-builder:latest}"
 echo "Preparing Podman builder image ${IMAGE}..."
-"$PODMAN" build --quiet --tag "$IMAGE" --file "$ROOT/release/Containerfile" "/release" >/dev/null
+"$PODMAN" build --quiet --tag "$IMAGE" --file "$ROOT/release/Containerfile" "$ROOT/release" >/dev/null
 
 PODMAN_ARGS=(
   run
