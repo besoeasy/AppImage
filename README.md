@@ -1,8 +1,8 @@
 # AppImage
 
-<img src="docs/demo.gif" alt="Terminal demo: appimage opencode, ls, appimage update" width="720">
+<img src="docs/demo.gif" alt="Terminal demo: install firefox and helium with appimage, list them, then run appimage update" width="720">
 
-A small, signed AppImage store for Linux. One static binary installs and updates verified AppImages from a signed catalog.
+A small, signed AppImage store for Linux. One static binary installs and updates verified AppImages such as `firefox`, `helium`, `motrix`, `openchamber`, and `opencode` from a signed catalog.
 
 ## Install
 
@@ -39,14 +39,15 @@ Direct `.deb`, `.rpm`, and `.pkg.tar.zst` packages are on [Releases](https://git
 
 ```bash
 cd ~/Apps
-appimage opencode      # verify and install opencode.AppImage here
-./opencode.AppImage
+appimage firefox       # verify and install firefox.AppImage here
+appimage helium        # ...and helium.AppImage alongside it
+./firefox.AppImage
 
 appimage update        # update every app managed in this directory
 appimage help
 ```
 
-Installing writes `<name>.AppImage` and `<name>-meta.json` to the current directory. `appimage update` checks each `*-meta.json` against the catalog and updates apps whose version or hash changed. `appimage` does not self-update; update it through your package manager or reinstall.
+Installing writes `<name>.AppImage` and `<name>-meta.json` to the current directory. `appimage update` checks each `*-meta.json` against the catalog and updates apps whose version or hash changed. Available apps: `firefox`, `helium`, `motrix`, `openchamber`, `opencode`. `appimage` does not self-update; update it through your package manager or reinstall.
 
 ## Catalog
 
