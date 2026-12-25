@@ -25,10 +25,13 @@ const MaxDownloadBytes int64 = 4 << 30
 // Prompter, when set, replaces the prompt (used by tests).
 type Options struct {
 	ManifestBases map[string]string
-	HTTPClient    *http.Client
-	Out           io.Writer
-	Stdin         io.Reader
-	Prompter      func(suggested string) (string, error)
+	// ListingsBase overrides where short app names (for example "opencode")
+	// are resolved from; it defaults to DefaultListingsBase.
+	ListingsBase string
+	HTTPClient   *http.Client
+	Out          io.Writer
+	Stdin        io.Reader
+	Prompter     func(suggested string) (string, error)
 }
 
 // Client performs verified installs and updates.
@@ -55,7 +58,7 @@ func (c *Client) fetchSource(ctx context.Context, source string) (App, Source, e
 	if err != nil {
 		return App{}, Source{}, err
 	}
-	app, err := c.fetcher.ResolveSource(ctx, src, c.opts.ManifestBases)
+	app, err := c.fetcher.ResolveSource(ctx, src, c.opts.ManifestBases, c.opts.ListingsBase)
 	if err != nil {
 		return App{}, Source{}, fmt.Errorf("fetch source %q: %w", source, err)
 	}

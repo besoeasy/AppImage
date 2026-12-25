@@ -36,7 +36,7 @@ func newTestEnv(t *testing.T) *testEnv {
 func (e *testEnv) handle(w http.ResponseWriter, r *http.Request) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if strings.HasSuffix(r.URL.Path, "/appimage.json") {
+	if strings.HasSuffix(r.URL.Path, ".json") {
 		data, ok := e.manifests[r.URL.Path]
 		if !ok {
 			http.NotFound(w, r)
@@ -86,6 +86,12 @@ func (e *testEnv) setApps(apps ...App) {
 	}
 }
 
+// setListing registers app as the short-name listing /listings/<name>.json.
+func (e *testEnv) setListing(app App) {
+	e.t.Helper()
+	e.setManifestAt("/listings/"+app.Name+".json", app)
+}
+
 func (e *testEnv) emptyIndex() {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -109,6 +115,7 @@ func (e *testEnv) app(name, version, content string) App {
 func (e *testEnv) client(out *bytes.Buffer) *Client {
 	return New(Options{
 		ManifestBases: map[string]string{"github.com": e.srv.URL},
+		ListingsBase:  e.srv.URL + "/listings/",
 		HTTPClient:    e.srv.Client(),
 		Out:           out,
 	})

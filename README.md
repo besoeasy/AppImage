@@ -24,7 +24,7 @@
 
 AppImages are easy to run and hard to keep current: when a new release comes out you have to find the release page, download the file again, make it executable, and delete the old one. `appimage` replaces all of that. You name a source once, and from then on `appimage update` keeps that app up to date.
 
-There is no store, no catalog and no account. Any repository with an `appimage.json` file is a source, and every download is checked against the SHA-256 checksum that source publishes.
+There is no store and no account. Any repository with an `appimage.json` file is a source, a few apps can also be installed by short name from the manifests maintained in [`listings/`](listings/), and every download is checked against the SHA-256 checksum that source publishes.
 
 <p align="center">
   <img src="assets/demo.gif" alt="Terminal demo: install opencode and openchamber from their repositories, then update both with appimage update" width="760">
@@ -93,19 +93,19 @@ sha256sum --ignore-missing -c SHA256SUMS
 
 ```bash
 mkdir -p ~/Apps && cd ~/Apps
-appimage appimagefinder/opencode
-appimage appimagefinder/openchamber
+appimage opencode
+appimage openchamber
 ./opencode.AppImage
 ```
 
 In a terminal, `appimage` confirms the app name, then shows the download and the checksum result:
 
 ```text
-~/Apps $ appimage appimagefinder/opencode
+~/Apps $ appimage opencode
 App name [opencode]:
 opencode 2.6.7 · x86_64
-  repo    https://github.com/appimagefinder/opencode
-  manifest https://raw.githubusercontent.com/appimagefinder/opencode/main/appimage.json
+  repo    https://github.com/besoeasy/AppImage
+  manifest https://raw.githubusercontent.com/besoeasy/AppImage/main/listings/opencode.json
   source  opencode-desktop-linux-x86_64.AppImage · github.com
   █████████████████████████████████████  100%  187.7 MiB / 187.7 MiB  28.7 MiB/s
   ✓ SHA-256 verified  fb4107af00a7…
@@ -133,7 +133,7 @@ App summary: 0 updated, 2 up to date, 0 failed.
 
 | **Any repository is a source** | **Every download is verified** | **Direct from the project** |
 | :---: | :---: | :---: |
-| GitHub, GitLab, Codeberg, Bitbucket, or any URL over HTTPS. There is no catalog to join, so nothing central can go down and nobody has to approve an app before you can install it. | A download must match the SHA-256 checksum in the source's `appimage.json`. If it doesn't, it is discarded and never installed. | `appimage` downloads from the URL in the manifest, usually the project's own release page. Nothing is re-hosted or proxied. |
+| GitHub, GitLab, Codeberg, Bitbucket, or any URL over HTTPS. There is no store to join and nobody has to approve an app before you can install it. | A download must match the SHA-256 checksum in the source's `appimage.json`. If it doesn't, it is discarded and never installed. | `appimage` downloads from the URL in the manifest, usually the project's own release page. Nothing is re-hosted or proxied. |
 
 | **Nothing runs in the background** | **Updates are safe to interrupt** | **Small and self-contained** |
 | :---: | :---: | :---: |
@@ -155,6 +155,7 @@ Scripts are first-class citizens too: you get live progress in a terminal, plain
 
 | You type | Meaning |
 | --- | --- |
+| `opencode` | A short name resolved from this project's [`listings/`](listings/) folder (currently `opencode` and `openchamber`) |
 | `github.com/owner/repo` | A repository on GitHub, GitLab, Codeberg or Bitbucket |
 | `owner/repo` | Shorthand for a GitHub repository |
 | `github.com/owner/repo@branch` | Reads the manifest from one branch. Without it, `main` is tried, then `master` |
@@ -165,7 +166,7 @@ Scripts are first-class citizens too: you get live progress in a terminal, plain
 
 The manifest does not contain a name, so the name of the file on your computer is up to you.
 
-- By default the name comes from the repository: `appimagefinder/opencode` is installed as `opencode.AppImage`.
+- By default the name comes from the source: `appimage opencode` or `appimage github.com/anomalyco/opencode` installs `opencode.AppImage`.
 - To choose your own, put it before the source: `appimage editor=appimagefinder/opencode` installs `editor.AppImage`.
 - If another app in the folder already uses that name, `appimage` offers a longer name such as `appimagefinder-opencode`, or asks you for one.
 - Names use lowercase letters, digits and hyphens.
@@ -191,7 +192,7 @@ Nothing is written anywhere else. To remove an app, delete both of its files.
   </picture>
 </p>
 
-1. **Get the manifest.** `appimage` fetches `appimage.json` from the source you named. It lists the current version and, for each architecture, the download URL and SHA-256 checksum of the AppImage.
+1. **Get the manifest.** `appimage` fetches `appimage.json` from the source you named, or `listings/<name>.json` for a short name. It lists the current version and, for each architecture, the download URL and SHA-256 checksum of the AppImage.
 2. **Check the manifest.** Before anything is downloaded, the manifest must be well-formed: no unknown fields, HTTPS URLs without credentials, a valid checksum, and a release for your computer (`x86_64` or `aarch64`).
 3. **Verify the download.** The AppImage is downloaded over HTTPS and hashed as it arrives. If the hash differs from the one in the manifest, the download is discarded.
 4. **Remember the source.** The exact address of the manifest is stored next to the app. When you run `appimage update`, it is read again for every app in the folder, and only apps whose checksum has changed are downloaded again.
@@ -218,6 +219,7 @@ Nothing is written anywhere else. To remove an app, delete both of its files.
 | Message | What to do |
 | --- | --- |
 | `no appimage.json found in source` | The repository has no manifest. See [Publish your app](#publish-your-app). |
+| `no listing found for "<name>"` | The short name is not in [`listings/`](listings/). Use `owner/repo` or a manifest URL instead. |
 | `has no release for x86_64` | The source does not publish an AppImage for your computer's architecture. |
 | `was modified since installation; refusing to overwrite` | You changed the AppImage after installing it. Delete `<name>.AppImage` and `<name>-meta.json`, then install it again. |
 | `refusing to switch sources` | You are installing from a different source than before. Delete `<name>.AppImage` and `<name>-meta.json`, then install it again. |
@@ -225,6 +227,12 @@ Nothing is written anywhere else. To remove an app, delete both of its files.
 | The AppImage does not start and mentions FUSE | Many AppImages need FUSE to run. Install it (`sudo apt install libfuse2` on Debian and Ubuntu) or start the app with `--appimage-extract-and-run`. |
 
 ## For maintainers
+
+### Short-name listings
+
+Short names such as `appimage opencode` resolve to `<name>.json` in [`listings/`](listings/). Each file uses the same schema as an `appimage.json` and is fetched from `raw.githubusercontent.com/besoeasy/AppImage/main/listings/<name>.json` on the `main` branch.
+
+These listings exist for projects that do not publish their own `appimage.json` yet. When a project starts publishing one, new installs can use its repository source directly; keep or refresh the listing for installs that already follow it, or remove it if those installs should no longer be updated.
 
 ### Publish your app
 
@@ -283,7 +291,7 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-`main.go` is the command-line interface. `client/` handles sources, manifests, downloads, verification, updates and metadata. `release/`, together with `repo-push.sh`, builds and signs the package repositories. `assets/` holds the images used in this README.
+`main.go` is the command-line interface. `client/` handles sources, manifests, downloads, verification, updates and metadata. `listings/` holds the short-name manifests. `release/`, together with `repo-push.sh`, builds and signs the package repositories. `assets/` holds the images used in this README.
 
 ---
 

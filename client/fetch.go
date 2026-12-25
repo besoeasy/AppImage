@@ -92,11 +92,25 @@ func (f *Fetcher) GetManifest(ctx context.Context, rawURL string) (App, error) {
 	return app, nil
 }
 
-// ResolveSource fetches the appimage.json for a repository source, trying
-// the pinned branch or main then master. A 404 on one candidate moves to
-// the next; any other error aborts. The returned App's Source is the URL
-// that served the manifest.
-func (f *Fetcher) ResolveSource(ctx context.Context, src Source, bases map[string]string) (App, error) {
+// ResolveSource fetches the manifest for a source. Short names are looked
+// up in listingsBase (or DefaultListingsBase when empty). Repository sources
+// try the pinned branch or main then master; a 404 on one candidate moves
+// to the next and any other error aborts. The returned App's Source is the
+// URL that served the manifest.
+func (f *Fetcher) ResolveSource(ctx context.Context, src Source, bases map[string]string, listingsBase string) (App, error) {
+	if src.Listing != "" {
+		rawURL := src.ListingURL(listingsBase)
+		app, err := f.GetManifest(ctx, rawURL)
+		if err != nil {
+			var httpErr *HTTPError
+			if errors.As(err, &httpErr) && httpErr.StatusCode == http.StatusNotFound {
+				return App{}, fmt.Errorf("no listing found for %q (tried %s): %w", src.Listing, rawURL, err)
+			}
+			return App{}, err
+		}
+		app.SourceRepo = src.WebURL()
+		return app, nil
+	}
 	urls := src.Candidates(bases)
 	var lastErr error
 	for _, rawURL := range urls {

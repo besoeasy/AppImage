@@ -50,7 +50,7 @@ func TestArgumentErrors(t *testing.T) {
 		{[]string{"demo", "extra"}, "too many arguments"},
 		{[]string{"-x"}, "unknown option"},
 		{[]string{"../demo"}, "invalid source"},
-		{[]string{"demo"}, "invalid source"},
+		{[]string{"Bad_Name"}, "invalid source"},
 		{[]string{"Update"}, "invalid source"},
 	}
 	for _, tt := range tests {

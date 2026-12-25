@@ -27,21 +27,28 @@ var defaultBases = map[string]string{
 	"bitbucket.org": "https://bitbucket.org",
 }
 
+// DefaultListingsBase is where short app names ("opencode") are resolved
+// from: the maintained JSON manifests in this repository's listings/ folder.
+const DefaultListingsBase = "https://raw.githubusercontent.com/besoeasy/AppImage/main/listings"
+
 var segmentPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$`)
 
 // Source is a parsed install source: either a direct manifest URL on any
-// host, or a repository on a known host whose root appimage.json is the
-// manifest. Owner may contain slashes for nested GitLab groups.
+// host, a repository on a known host whose root appimage.json is the
+// manifest, or a short app name resolved from this project's listings.
+// Owner may contain slashes for nested GitLab groups.
 type Source struct {
-	Direct string
-	Host   string
-	Owner  string
-	Repo   string
-	Branch string
+	Direct  string
+	Listing string
+	Host    string
+	Owner   string
+	Repo    string
+	Branch  string
 }
 
 // ParseSource parses a user-supplied source. Accepted forms:
 //
+//	opencode                         short name from the project's listings
 //	github.com/owner/repo            owner/repo (GitHub shorthand)
 //	https://github.com/owner/repo    https://gitlab.com/group/repo
 //	github.com/owner/repo@branch     any of the above with a pinned branch
@@ -64,6 +71,9 @@ func ParseSource(arg string) (Source, error) {
 	}
 	if strings.Contains(arg, "://") {
 		return parseSourceURL(arg, invalid)
+	}
+	if !strings.Contains(arg, "/") && ValidName(arg) {
+		return Source{Listing: arg}, nil
 	}
 	return parseSourceRef(arg, invalid)
 }
@@ -248,6 +258,9 @@ func (s Source) FallbackName() string {
 }
 
 func (s Source) nameSegment() string {
+	if s.Listing != "" {
+		return s.Listing
+	}
 	if s.Direct != "" {
 		segs := s.directSegments()
 		if len(segs) < 2 {
@@ -318,10 +331,22 @@ func sanitizeAppName(s string) string {
 // with the trailing /appimage.json removed. The client records this as
 // the sidecar metadata's repo field.
 func (s Source) WebURL() string {
+	if s.Listing != "" {
+		return RepositoryURL
+	}
 	if s.Direct != "" {
 		return strings.TrimSuffix(s.Direct, "/appimage.json")
 	}
 	return fmt.Sprintf("https://%s/%s/%s", s.Host, s.Owner, s.Repo)
+}
+
+// ListingURL returns the manifest URL for a short-name listing, using base
+// or DefaultListingsBase when base is empty.
+func (s Source) ListingURL(base string) string {
+	if base == "" {
+		base = DefaultListingsBase
+	}
+	return strings.TrimSuffix(base, "/") + "/" + s.Listing + ".json"
 }
 
 // Candidates returns the manifest URLs to try, in order. Repository sources

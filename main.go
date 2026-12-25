@@ -72,7 +72,8 @@ Usage:
   appimage help         Show this help
   appimage --version    Show version
 
-Sources (repositories or URLs containing appimage.json):
+Sources (repositories, short listing names, or URLs containing appimage.json):
+  opencode                 Short name from this project's listings
   github.com/owner/repo
   owner/repo
   https://github.com/owner/repo

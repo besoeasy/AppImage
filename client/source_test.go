@@ -87,6 +87,28 @@ func TestParseSourceValid(t *testing.T) {
 	}
 }
 
+func TestParseSourceListing(t *testing.T) {
+	src, err := ParseSource("opencode")
+	if err != nil {
+		t.Fatalf("ParseSource() error = %v", err)
+	}
+	if src.Listing != "opencode" || src.Direct != "" || src.Host != "" {
+		t.Fatalf("ParseSource() = %+v, want listing opencode", src)
+	}
+	if got := src.SuggestedName(); got != "opencode" {
+		t.Fatalf("SuggestedName() = %q, want opencode", got)
+	}
+	if got := src.WebURL(); got != RepositoryURL {
+		t.Fatalf("WebURL() = %q, want %q", got, RepositoryURL)
+	}
+	if got, want := src.ListingURL("https://example.com/listings/"), "https://example.com/listings/opencode.json"; got != want {
+		t.Fatalf("ListingURL() = %q, want %q", got, want)
+	}
+	if got, want := src.ListingURL(""), DefaultListingsBase+"/opencode.json"; got != want {
+		t.Fatalf("ListingURL(\"\") = %q, want %q", got, want)
+	}
+}
+
 func TestSourceSuggestedAndFallbackNames(t *testing.T) {
 	tests := []struct {
 		arg       string
@@ -117,7 +139,9 @@ func TestSourceSuggestedAndFallbackNames(t *testing.T) {
 func TestParseSourceInvalid(t *testing.T) {
 	tests := []string{
 		"",
-		"foo",
+		"foo@bar",
+		"help",
+		"update",
 		"github.com/foo",
 		"github.com/a/b/c",
 		"a/b/c",

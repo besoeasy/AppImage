@@ -39,7 +39,7 @@ func TestResolveSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL})
+	got, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestResolveSourceFallsBackToMaster(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL})
+	got, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL}, "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -90,8 +90,40 @@ func TestResolveSourceNotFound(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL}); err == nil || !strings.Contains(err.Error(), "404") {
+	if _, err := f.ResolveSource(context.Background(), src, map[string]string{"github.com": srv.URL}, ""); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("ResolveSource() error = %v, want 404", err)
+	}
+}
+
+func TestResolveSourceListing(t *testing.T) {
+	want := testApp("opencode", "x86_64", "1.0.0", strings.Repeat("d", 64))
+	srv := manifestServer(t, want, "/listings/opencode.json")
+	f := NewFetcher(srv.Client())
+	src, err := ParseSource("opencode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := f.ResolveSource(context.Background(), src, nil, srv.URL+"/listings/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Version != want.Version || got.Source != srv.URL+"/listings/opencode.json" {
+		t.Fatalf("unexpected app: %+v", got)
+	}
+	if got.SourceRepo != RepositoryURL {
+		t.Fatalf("SourceRepo = %q, want %q", got.SourceRepo, RepositoryURL)
+	}
+}
+
+func TestResolveSourceListingNotFound(t *testing.T) {
+	srv := manifestServer(t, testApp("foo", "x86_64", "1.0.0", strings.Repeat("d", 64)))
+	f := NewFetcher(srv.Client())
+	src, err := ParseSource("missing")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.ResolveSource(context.Background(), src, nil, srv.URL+"/listings/"); err == nil || !strings.Contains(err.Error(), "no listing found") || !strings.Contains(err.Error(), "404") {
+		t.Fatalf("ResolveSource() error = %v, want listing not found with 404", err)
 	}
 }
 

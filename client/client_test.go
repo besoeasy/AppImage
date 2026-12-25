@@ -125,11 +125,50 @@ func TestInstallUnknownApp(t *testing.T) {
 	if err := c.Install(context.Background(), work, "example/missing"); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("Install() error = %v", err)
 	}
-	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "invalid source") {
-		t.Fatalf("Install(bare name) error = %v", err)
+	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "no listing found") {
+		t.Fatalf("Install(missing listing) error = %v", err)
 	}
 	if err := c.Install(context.Background(), work, "help"); err == nil || !strings.Contains(err.Error(), "invalid source") {
 		t.Fatalf("Install(help) error = %v", err)
+	}
+}
+
+func TestInstallShortNameFromListing(t *testing.T) {
+	env := newTestEnv(t)
+	env.setListing(env.app("opencode", "1.0.0", "opencode-v1"))
+	work := t.TempDir()
+	var out bytes.Buffer
+	c := env.client(&out)
+	if err := c.Install(context.Background(), work, "opencode"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "opencode: installed 1.0.0") {
+		t.Fatalf("output = %q", out.String())
+	}
+	assertOnlyFiles(t, work, "opencode.AppImage", "opencode-meta.json")
+	meta, err := readMeta(filepath.Join(work, "opencode-meta.json"), "opencode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if meta.Source != env.srv.URL+"/listings/opencode.json" || meta.Repo != RepositoryURL {
+		t.Fatalf("unexpected meta: %+v", meta)
+	}
+
+	// Updates keep following the listing URL recorded at install time.
+	env.setListing(env.app("opencode", "1.1.0", "opencode-v2"))
+	out.Reset()
+	if err := env.client(&out).Update(context.Background(), work); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "opencode: updated 1.0.0 -> 1.1.0") {
+		t.Fatalf("update output = %q", out.String())
+	}
+	meta, err = readMeta(filepath.Join(work, "opencode-meta.json"), "opencode")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if meta.Version != "1.1.0" {
+		t.Fatalf("meta not updated: %+v", meta)
 	}
 }
 
