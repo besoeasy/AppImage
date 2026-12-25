@@ -2,6 +2,7 @@ name: appimage
 arch: ${ARCH}
 platform: linux
 version: ${VERSION}
+version_schema: none
 release: 1
 section: utils
 priority: optional

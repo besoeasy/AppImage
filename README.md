@@ -8,10 +8,10 @@ Download a package from [Releases](https://github.com/besoeasy/AppImage/releases
 
 ```bash
 # Debian / Ubuntu
-sudo apt install ./appimage_<version>-1_amd64.deb      # or -1_arm64.deb
+sudo apt install ./appimage_2026.12.25-1_amd64.deb      # or -1_arm64.deb
 
 # Fedora / RHEL
-sudo dnf install ./appimage-<version>-1.x86_64.rpm     # or .aarch64.rpm
+sudo dnf install ./appimage-2026.12.25-1.x86_64.rpm     # or .aarch64.rpm
 ```
 
 The packages install `/usr/bin/appimage` and are managed by your system package manager.
@@ -132,7 +132,7 @@ The client is a static Go binary (`CGO_ENABLED=0`) with no runtime dependencies.
 
 ### Releases
 
-Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version such as `0.1.0`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `v<version>` GitHub release. No repository secret is needed.
+Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version in `YYYY.MM.DD` format, such as `2026.12.25`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `v<version>` GitHub release. No repository secret is needed.
 
 ### Layout
 
