@@ -29,7 +29,10 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 			var app App
 			var rel Release
 			if err == nil {
-				app, err = c.fetchManifest(ctx, meta.Source, meta.Name)
+				app, err = c.fetchManifest(ctx, meta.Source)
+			}
+			if err == nil {
+				app.Name = meta.Name
 			}
 			if err == nil {
 				rel, err = releaseFor(app)

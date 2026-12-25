@@ -29,8 +29,8 @@ func TestParseInfoRoundTrips(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Name != want.Name || got.Version != want.Version || len(got.Releases) != 1 || got.Releases[0].SHA256 != want.Releases[0].SHA256 {
-		t.Fatalf("round trip mismatch: %+v", got)
+	if got.Name != "" || got.Version != want.Version || len(got.Releases) != 1 || got.Releases[0].SHA256 != want.Releases[0].SHA256 {
+		t.Fatalf("round trip mismatch: %+v (manifest must not carry a name)", got)
 	}
 }
 
@@ -42,33 +42,33 @@ func TestParseInfoRejectsInvalid(t *testing.T) {
 		wantErr string
 	}{
 		{
-			name:    "reserved name",
-			body:    `{"name":"update","repo":"https://example.com/r","version":"1","releases":[]}`,
-			wantErr: "invalid or reserved app name",
+			name:    "name field rejected",
+			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			wantErr: "unknown field",
 		},
 		{
 			name:    "unknown field",
-			body:    `{"name":"foo","repo":"https://example.com/r","ref":"https://example.com/f.AppImage","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"repo":"https://example.com/r","ref":"https://example.com/f.AppImage","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unknown field",
 		},
 		{
 			name:    "http url",
-			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"http://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"http://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "must use https",
 		},
 		{
 			name:    "bad hash",
-			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"abc"}]}`,
+			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"abc"}]}`,
 			wantErr: "sha256",
 		},
 		{
 			name:    "duplicate arch",
-			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"},{"arch":"x86_64","url":"https://example.com/g.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"},{"arch":"x86_64","url":"https://example.com/g.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "more than one x86_64",
 		},
 		{
 			name:    "unsupported arch",
-			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"riscv64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
+			body:    `{"repo":"https://example.com/r","version":"1","releases":[{"arch":"riscv64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unsupported architecture",
 		},
 	}

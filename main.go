@@ -16,13 +16,13 @@ import (
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := run(ctx, os.Args[1:], os.Stdout); err != nil {
+	if err := run(ctx, os.Args[1:], os.Stdin, os.Stdout); err != nil {
 		fmt.Fprintf(os.Stderr, "appimage: %v\n", err)
 		os.Exit(1)
 	}
 }
 
-func run(ctx context.Context, args []string, stdout io.Writer) error {
+func run(ctx context.Context, args []string, stdin io.Reader, stdout io.Writer) error {
 	if len(args) == 0 || args[0] == "help" || args[0] == "-h" || args[0] == "--help" {
 		printHelp(stdout)
 		return nil
@@ -36,7 +36,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	c := client.New(client.Options{
-		Out: stdout,
+		Out:   stdout,
+		Stdin: stdin,
 	})
 
 	workDir, err := os.Getwd()
@@ -58,9 +59,6 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		if len(args) != 1 {
 			return errors.New("too many arguments; run 'appimage help'")
 		}
-		if _, err := client.ParseSource(arg); err != nil {
-			return err
-		}
 		return c.Install(ctx, workDir, arg)
 	}
 }
@@ -79,6 +77,12 @@ Sources (repositories or URLs containing appimage.json):
   owner/repo
   https://github.com/owner/repo
   https://example.com/path/appimage.json
+  <name>=<source>          Install with an explicit local app name
+
+The app name is chosen automatically from the source (interactive
+terminals confirm it) and recorded in the metadata; appimage.json itself
+carries no name, so two sources can publish the same project name without
+colliding.
 
 Installed files:
   <app-name>.AppImage

@@ -229,6 +229,90 @@ func validateBranch(branch string) error {
 	return nil
 }
 
+// SuggestedName derives the automatic app name for a source: the
+// sanitized repository name, or the directory holding a direct
+// appimage.json URL. It returns "" when no valid name can be derived.
+func (s Source) SuggestedName() string {
+	return sanitizeAppName(s.nameSegment())
+}
+
+// FallbackName derives a disambiguated app name from owner and repository
+// (for example "other-opencode"), used when the suggested name is already
+// taken by a different source. It returns "" when it cannot be derived.
+func (s Source) FallbackName() string {
+	owner, repo := s.ownerSegment(), s.nameSegment()
+	if owner == "" || repo == "" {
+		return ""
+	}
+	return sanitizeAppName(owner + "-" + repo)
+}
+
+func (s Source) nameSegment() string {
+	if s.Direct != "" {
+		segs := s.directSegments()
+		if len(segs) < 2 {
+			return ""
+		}
+		return unescapeSegment(segs[len(segs)-2])
+	}
+	return s.Repo
+}
+
+func (s Source) ownerSegment() string {
+	if s.Direct != "" {
+		segs := s.directSegments()
+		if len(segs) < 3 {
+			return ""
+		}
+		return unescapeSegment(segs[len(segs)-3])
+	}
+	parts := strings.Split(s.Owner, "/")
+	return parts[len(parts)-1]
+}
+
+func (s Source) directSegments() []string {
+	u, err := url.Parse(s.Direct)
+	if err != nil {
+		return nil
+	}
+	return splitPath(u.EscapedPath())
+}
+
+func unescapeSegment(seg string) string {
+	if unescaped, err := url.PathUnescape(seg); err == nil {
+		return unescaped
+	}
+	return seg
+}
+
+// sanitizeAppName converts an arbitrary segment into a valid app name:
+// lowercase, runs of non [a-z0-9] become one "-", trimmed and capped at
+// 64 characters. It returns "" when the result is not a valid name.
+func sanitizeAppName(s string) string {
+	var b strings.Builder
+	lastDash := true
+	for _, r := range strings.ToLower(s) {
+		switch {
+		case (r >= 'a' && r <= 'z') || (r >= '0' && r <= '9'):
+			b.WriteRune(r)
+			lastDash = false
+		default:
+			if !lastDash {
+				b.WriteByte('-')
+				lastDash = true
+			}
+		}
+	}
+	out := strings.TrimSuffix(b.String(), "-")
+	if len(out) > 64 {
+		out = strings.TrimRight(out[:64], "-")
+	}
+	if !ValidName(out) {
+		return ""
+	}
+	return out
+}
+
 // Candidates returns the manifest URLs to try, in order. Repository sources
 // try the pinned branch, or main then master. The bases map may override
 // the per-host raw base URL (used by tests).

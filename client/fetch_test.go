@@ -43,7 +43,7 @@ func TestResolveSource(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got.Name != want.Name || got.Version != want.Version || len(got.Releases) != 1 {
+	if got.Name != "" || got.Version != want.Version || len(got.Releases) != 1 {
 		t.Fatalf("unexpected app: %+v", got)
 	}
 	if got.Source != srv.URL+"/example/foo/main/appimage.json" {
@@ -68,12 +68,15 @@ func TestResolveSourceFallsBackToMaster(t *testing.T) {
 	}
 }
 
-func TestGetManifestRejectsNameMismatch(t *testing.T) {
+func TestGetManifestLeavesNameEmpty(t *testing.T) {
 	srv := manifestServer(t, testApp("bar", "x86_64", "1.0.0", strings.Repeat("d", 64)), "/example/foo/main/appimage.json")
 	f := NewFetcher(srv.Client())
-	_, err := f.GetManifest(context.Background(), srv.URL+"/example/foo/main/appimage.json", "foo")
-	if err == nil || !strings.Contains(err.Error(), "not \"foo\"") {
-		t.Fatalf("GetManifest() error = %v, want name mismatch", err)
+	got, err := f.GetManifest(context.Background(), srv.URL+"/example/foo/main/appimage.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Name != "" {
+		t.Fatalf("Name = %q, want empty (chosen locally by the client)", got.Name)
 	}
 }
 
@@ -91,7 +94,7 @@ func TestResolveSourceNotFound(t *testing.T) {
 
 func TestFetcherRejectsNonHTTPS(t *testing.T) {
 	f := NewFetcher(nil)
-	if _, err := f.GetManifest(context.Background(), "http://example.com/appimage.json", ""); err == nil || !strings.Contains(err.Error(), "must use https") {
+	if _, err := f.GetManifest(context.Background(), "http://example.com/appimage.json"); err == nil || !strings.Contains(err.Error(), "must use https") {
 		t.Fatalf("GetManifest(http) error = %v", err)
 	}
 }
@@ -103,7 +106,7 @@ func TestFetcherRejectsRedirectToHTTP(t *testing.T) {
 	defer srv.Close()
 
 	f := NewFetcher(srv.Client())
-	if _, err := f.GetManifest(context.Background(), srv.URL+"/appimage.json", ""); err == nil || !strings.Contains(err.Error(), "non-HTTPS") {
+	if _, err := f.GetManifest(context.Background(), srv.URL+"/appimage.json"); err == nil || !strings.Contains(err.Error(), "non-HTTPS") {
 		t.Fatalf("GetManifest() error = %v", err)
 	}
 }
@@ -114,7 +117,7 @@ func TestGetSizeLimit(t *testing.T) {
 	}))
 	defer srv.Close()
 	f := NewFetcher(srv.Client())
-	if _, err := f.GetManifest(context.Background(), srv.URL+"/appimage.json", ""); err == nil || !strings.Contains(err.Error(), "larger than") {
+	if _, err := f.GetManifest(context.Background(), srv.URL+"/appimage.json"); err == nil || !strings.Contains(err.Error(), "larger than") {
 		t.Fatalf("GetManifest() error = %v, want size limit", err)
 	}
 }

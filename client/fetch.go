@@ -75,9 +75,9 @@ func (f *Fetcher) HTTPClient() *http.Client {
 }
 
 // GetManifest downloads and parses the appimage.json at rawURL over HTTPS.
-// When expectedName is non-empty the manifest's name must match it. The
-// returned App's Source is rawURL.
-func (f *Fetcher) GetManifest(ctx context.Context, rawURL, expectedName string) (App, error) {
+// The returned App's Source is rawURL; its Name is left empty for the
+// client to choose locally.
+func (f *Fetcher) GetManifest(ctx context.Context, rawURL string) (App, error) {
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
 	data, err := f.get(ctx, rawURL, MaxInfoBytes, "application/json")
@@ -87,9 +87,6 @@ func (f *Fetcher) GetManifest(ctx context.Context, rawURL, expectedName string) 
 	app, err := ParseInfo(data)
 	if err != nil {
 		return App{}, err
-	}
-	if expectedName != "" && app.Name != expectedName {
-		return App{}, fmt.Errorf("manifest at %s is for app %q, not %q", rawURL, app.Name, expectedName)
 	}
 	app.Source = rawURL
 	return app, nil
@@ -103,7 +100,7 @@ func (f *Fetcher) ResolveSource(ctx context.Context, src Source, bases map[strin
 	urls := src.Candidates(bases)
 	var lastErr error
 	for _, rawURL := range urls {
-		app, err := f.GetManifest(ctx, rawURL, "")
+		app, err := f.GetManifest(ctx, rawURL)
 		if err == nil {
 			return app, nil
 		}

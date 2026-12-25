@@ -13,7 +13,7 @@ import (
 func TestHelpOutput(t *testing.T) {
 	for _, args := range [][]string{nil, {"help"}, {"--help"}, {"-h"}} {
 		var out bytes.Buffer
-		if err := run(context.Background(), args, &out); err != nil {
+		if err := run(context.Background(), args, strings.NewReader(""), &out); err != nil {
 			t.Fatalf("run(%v) = %v", args, err)
 		}
 		text := out.String()
@@ -31,7 +31,7 @@ func TestVersionOutput(t *testing.T) {
 	}
 	for _, args := range [][]string{{"version"}, {"--version"}, {"-v"}} {
 		var out bytes.Buffer
-		if err := run(context.Background(), args, &out); err != nil {
+		if err := run(context.Background(), args, strings.NewReader(""), &out); err != nil {
 			t.Fatalf("run(%v) = %v", args, err)
 		}
 		if got, want := out.String(), "appimage "+version+"\n"; got != want {
@@ -55,7 +55,7 @@ func TestArgumentErrors(t *testing.T) {
 	}
 	for _, tt := range tests {
 		var out bytes.Buffer
-		err := run(context.Background(), tt.args, &out)
+		err := run(context.Background(), tt.args, strings.NewReader(""), &out)
 		if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 			t.Errorf("run(%v) error = %v, want containing %q", tt.args, err, tt.wantErr)
 		}

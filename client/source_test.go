@@ -87,6 +87,33 @@ func TestParseSourceValid(t *testing.T) {
 	}
 }
 
+func TestSourceSuggestedAndFallbackNames(t *testing.T) {
+	tests := []struct {
+		arg       string
+		suggested string
+		fallback  string
+	}{
+		{"github.com/example/Firefox-AppImage", "firefox-appimage", "example-firefox-appimage"},
+		{"example/foo", "foo", "example-foo"},
+		{"https://example.com/apps/My_App/appimage.json", "my-app", "apps-my-app"},
+		{"https://example.com/appimage.json", "", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.arg, func(t *testing.T) {
+			src, err := ParseSource(tt.arg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := src.SuggestedName(); got != tt.suggested {
+				t.Fatalf("SuggestedName() = %q, want %q", got, tt.suggested)
+			}
+			if got := src.FallbackName(); got != tt.fallback {
+				t.Fatalf("FallbackName() = %q, want %q", got, tt.fallback)
+			}
+		})
+	}
+}
+
 func TestParseSourceInvalid(t *testing.T) {
 	tests := []string{
 		"",

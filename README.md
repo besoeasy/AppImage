@@ -57,7 +57,7 @@ Each block adds the signed repository and installs `appimage`, so `apt upgrade` 
 ## How it works
 
 1. You name a source: `appimage github.com/owner/repo`. Also accepted: `owner/repo`, full repository URLs on GitHub, GitLab, Codeberg, and Bitbucket (optionally `@branch`-pinned), or a direct `https://…/appimage.json` URL on any host.
-2. `appimage` fetches `appimage.json` from the source's root (`main`, then `master`, unless pinned) and records its exact URL next to the installed app.
+2. `appimage` fetches `appimage.json` from the source's root (`main`, then `master`, unless pinned) and records its exact URL next to the installed app. The manifest carries no app name: the local name is derived automatically from the source (confirmed on a terminal, or set explicitly as `appimage <name>=<source>`), so two sources publishing the same project name never collide — the second gets an owner-qualified name automatically.
 3. It downloads the release for your architecture **directly from the manifest's URL** and checks the SHA-256 against the value pinned in the manifest. A mismatch is discarded, never installed.
 4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the manifest at its recorded source, and only the ones that changed are updated.
 
@@ -87,7 +87,6 @@ Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, 
 
 ```json
 {
-  "name": "opencode",
   "repo": "https://github.com/anomalyco/opencode",
   "version": "2.6.7",
   "releases": [
@@ -105,7 +104,7 @@ Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, 
 }
 ```
 
-- `name` is the local app name: the download is installed as `<name>.AppImage`.
+- The manifest deliberately has no `name` field: users pick the local app name at install time (automatic by default, or `<name>=<source>`), and it is recorded in their sidecar metadata.
 - `repo` is the upstream project URL; updates refuse if it ever changes.
 - `releases` holds one entry per architecture (`x86_64`, `aarch64`) with the HTTPS download URL and the SHA-256 of that file.
 

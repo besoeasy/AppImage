@@ -1,6 +1,7 @@
 package client
 
 import (
+	"bufio"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -10,6 +11,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 )
 
@@ -17,11 +19,16 @@ import (
 const MaxDownloadBytes int64 = 4 << 30
 
 // Options configures a Client. ManifestBases may override the per-host raw
-// base URLs used to resolve repository sources (used by tests).
+// base URLs used to resolve repository sources (used by tests). Stdin and
+// Prompter control interactive app-name selection: when both stdin and Out
+// are terminals, installs prompt with the automatic name as the default;
+// Prompter, when set, replaces the prompt (used by tests).
 type Options struct {
 	ManifestBases map[string]string
 	HTTPClient    *http.Client
 	Out           io.Writer
+	Stdin         io.Reader
+	Prompter      func(suggested string) (string, error)
 }
 
 // Client performs verified installs and updates.
@@ -43,24 +50,44 @@ func (c *Client) printf(format string, args ...any) {
 	fmt.Fprintf(c.opts.Out, format, args...)
 }
 
-func (c *Client) fetchSource(ctx context.Context, source string) (App, error) {
+func (c *Client) fetchSource(ctx context.Context, source string) (App, Source, error) {
 	src, err := ParseSource(source)
 	if err != nil {
-		return App{}, err
+		return App{}, Source{}, err
 	}
 	app, err := c.fetcher.ResolveSource(ctx, src, c.opts.ManifestBases)
 	if err != nil {
-		return App{}, fmt.Errorf("fetch source %q: %w", source, err)
+		return App{}, Source{}, fmt.Errorf("fetch source %q: %w", source, err)
 	}
-	return app, nil
+	return app, src, nil
 }
 
-func (c *Client) fetchManifest(ctx context.Context, rawURL, expectedName string) (App, error) {
-	app, err := c.fetcher.GetManifest(ctx, rawURL, expectedName)
+func (c *Client) fetchManifest(ctx context.Context, rawURL string) (App, error) {
+	app, err := c.fetcher.GetManifest(ctx, rawURL)
 	if err != nil {
 		return App{}, fmt.Errorf("fetch manifest %s: %w", rawURL, err)
 	}
 	return app, nil
+}
+
+// parseExplicitName splits an optional "<name>=<source>" argument. A name
+// is explicit only when the part before the first "=" is a valid app name,
+// so URLs containing "=" still parse as sources.
+func parseExplicitName(arg string) (name, source string, err error) {
+	i := strings.Index(arg, "=")
+	if i < 0 {
+		return "", arg, nil
+	}
+	if ValidName(arg[:i]) {
+		if arg[i+1:] == "" {
+			return "", "", fmt.Errorf("missing source after %q in %q", arg[:i]+"=", arg)
+		}
+		return arg[:i], arg[i+1:], nil
+	}
+	if strings.Contains(arg, "://") {
+		return "", arg, nil
+	}
+	return "", "", fmt.Errorf("invalid app name %q in %q; use a lowercase name before '=' or omit it", arg[:i], arg)
 }
 
 func releaseFor(app App) (Release, error) {
@@ -77,9 +104,19 @@ func releaseFor(app App) (Release, error) {
 
 // Install downloads and installs the app published by source (a repository
 // or URL containing appimage.json) into workDir, or updates it if the
-// matching metadata file already manages it.
+// matching metadata file already manages it. Source may carry an explicit
+// local name as "<name>=<source>"; otherwise the name is chosen
+// automatically from the source, confirmed interactively on a terminal.
 func (c *Client) Install(ctx context.Context, workDir, source string) error {
-	app, err := c.fetchSource(ctx, source)
+	explicit, sourceArg, err := parseExplicitName(source)
+	if err != nil {
+		return err
+	}
+	app, src, err := c.fetchSource(ctx, sourceArg)
+	if err != nil {
+		return err
+	}
+	app.Name, err = c.chooseName(workDir, app, src, explicit, sourceArg)
 	if err != nil {
 		return err
 	}
@@ -93,6 +130,107 @@ func (c *Client) Install(ctx context.Context, workDir, source string) error {
 	}
 	c.printf("%s: %s\n", app.Name, result)
 	return nil
+}
+
+// chooseName picks the local app name for a new install. An explicit name
+// always wins. Otherwise the automatic name derived from the source is
+// used, confirmed by prompt on an interactive terminal; when that name is
+// already taken by a different source, an owner-qualified fallback name is
+// offered automatically instead of colliding.
+func (c *Client) chooseName(workDir string, app App, src Source, explicit, sourceArg string) (string, error) {
+	if explicit != "" {
+		return explicit, nil
+	}
+	suggested := src.SuggestedName()
+	existingSource, exists, err := c.existingSource(workDir, suggested)
+	if err != nil {
+		return "", err
+	}
+	if exists && existingSource == app.Source {
+		return suggested, nil // reinstall of the same app from the same source
+	}
+	if c.opts.Prompter != nil || c.interactive() {
+		promptDefault := suggested
+		if exists {
+			if fb := src.FallbackName(); fb != "" {
+				promptDefault = fb
+			}
+		}
+		name, err := c.promptName(promptDefault)
+		if err != nil {
+			return "", err
+		}
+		if !ValidName(name) {
+			return "", fmt.Errorf("invalid app name %q", name)
+		}
+		return name, nil
+	}
+	if suggested == "" {
+		return "", fmt.Errorf("cannot derive an app name from source %q; install with an explicit name, e.g. myapp=%s", sourceArg, sourceArg)
+	}
+	if !exists {
+		return suggested, nil
+	}
+	if fb := src.FallbackName(); fb != "" && fb != suggested {
+		fbSource, fbExists, err := c.existingSource(workDir, fb)
+		if err != nil {
+			return "", err
+		}
+		if !fbExists || fbSource == app.Source {
+			return fb, nil
+		}
+	}
+	return "", fmt.Errorf("app name %q is already used by %s; install with an explicit name, e.g. othername=%s", suggested, existingSource, sourceArg)
+}
+
+// existingSource returns the recorded manifest URL for an installed app
+// name in workDir, if any.
+func (c *Client) existingSource(workDir, name string) (string, bool, error) {
+	if name == "" {
+		return "", false, nil
+	}
+	meta, err := readMeta(filepath.Join(workDir, name+metaSuffix), name)
+	if errors.Is(err, os.ErrNotExist) {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return meta.Source, true, nil
+}
+
+func (c *Client) interactive() bool {
+	in, ok := c.opts.Stdin.(*os.File)
+	if !ok || !isTerminal(in) {
+		return false
+	}
+	out, ok := c.opts.Out.(*os.File)
+	return ok && isTerminal(out)
+}
+
+// promptName asks for the app name with suggested as the automatic default
+// (empty input accepts it), via the configured Prompter or a terminal line
+// prompt on stdin.
+func (c *Client) promptName(suggested string) (string, error) {
+	if c.opts.Prompter != nil {
+		return c.opts.Prompter(suggested)
+	}
+	if suggested != "" {
+		fmt.Fprintf(c.opts.Out, "App name [%s]: ", suggested)
+	} else {
+		fmt.Fprint(c.opts.Out, "App name: ")
+	}
+	line, err := bufio.NewReader(c.opts.Stdin).ReadString('\n')
+	if err != nil && line == "" {
+		return "", fmt.Errorf("read app name: %w", err)
+	}
+	if name := strings.TrimSpace(line); name != "" {
+		return name, nil
+	}
+	if suggested == "" {
+		return "", fmt.Errorf("app name is required")
+	}
+	return suggested, nil
 }
 
 // apply brings one app in workDir in line with the given manifest. It

@@ -160,7 +160,10 @@ func TestInstallRefusesSourceSwitch(t *testing.T) {
 		t.Fatal(err)
 	}
 	env.setManifestAt("/other/demo/main/appimage.json", env.app("demo", "2.0.0", "demo-v2"))
-	err := c.Install(context.Background(), work, "other/demo")
+	// Naming the taken app explicitly still hits the source-switch guard;
+	// without the explicit name the client auto-avoids the conflict (see
+	// TestInstallAvoidsNameConflictAutomatically).
+	err := c.Install(context.Background(), work, "demo=other/demo")
 	if err == nil || !strings.Contains(err.Error(), "refusing to switch sources") {
 		t.Fatalf("Install() error = %v", err)
 	}
@@ -234,6 +237,87 @@ func assertOnlyFiles(t *testing.T, dir string, want ...string) {
 			t.Fatalf("files in %s = %v, want %v", dir, got, want)
 		}
 	}
+}
+
+func TestInstallExplicitName(t *testing.T) {
+	env := newTestEnv(t)
+	env.setApps(env.app("demo", "1.0.0", "demo-content"))
+	work := t.TempDir()
+	var out bytes.Buffer
+	if err := env.client(&out).Install(context.Background(), work, "custom=example/demo"); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "custom: installed 1.0.0") {
+		t.Fatalf("output = %q", out.String())
+	}
+	meta, err := readMeta(filepath.Join(work, "custom-meta.json"), "custom")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if meta.Name != "custom" {
+		t.Fatalf("meta name = %q, want custom", meta.Name)
+	}
+	assertOnlyFiles(t, work, "custom.AppImage", "custom-meta.json")
+}
+
+func TestInstallInvalidExplicitName(t *testing.T) {
+	env := newTestEnv(t)
+	c := env.client(&bytes.Buffer{})
+	if err := c.Install(context.Background(), t.TempDir(), "Bad_Name=example/demo"); err == nil || !strings.Contains(err.Error(), "invalid app name") {
+		t.Fatalf("Install() error = %v, want invalid app name", err)
+	}
+}
+
+func TestInstallPrompterSelectsName(t *testing.T) {
+	env := newTestEnv(t)
+	env.setApps(env.app("demo", "1.0.0", "demo-content"))
+	work := t.TempDir()
+	var out bytes.Buffer
+	c := env.client(&out)
+	c.opts.Prompter = func(suggested string) (string, error) {
+		if suggested != "demo" {
+			t.Fatalf("suggested = %q, want demo", suggested)
+		}
+		return "chosen", nil
+	}
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
+		t.Fatal(err)
+	}
+	assertOnlyFiles(t, work, "chosen.AppImage", "chosen-meta.json")
+}
+
+func TestInstallAvoidsNameConflictAutomatically(t *testing.T) {
+	env := newTestEnv(t)
+	env.setApps(env.app("demo", "1.0.0", "demo-v1"))
+	work := t.TempDir()
+	c := env.client(&bytes.Buffer{})
+	if err := c.Install(context.Background(), work, "example/demo"); err != nil {
+		t.Fatal(err)
+	}
+	// A different source publishing the same repository name must not
+	// collide with the first install; it gets the owner-qualified name.
+	env.setManifestAt("/other/demo/main/appimage.json", env.app("demo", "2.0.0", "demo-v2"))
+	if err := c.Install(context.Background(), work, "other/demo"); err != nil {
+		t.Fatal(err)
+	}
+	data, err := os.ReadFile(filepath.Join(work, "other-demo.AppImage"))
+	if err != nil || string(data) != "demo-v2" {
+		t.Fatalf("other-demo.AppImage = %q, err = %v", data, err)
+	}
+	data, _ = os.ReadFile(filepath.Join(work, "demo.AppImage"))
+	if string(data) != "demo-v1" {
+		t.Fatalf("demo.AppImage was overwritten: %q", data)
+	}
+}
+
+func TestInstallDirectURLDerivesName(t *testing.T) {
+	env := newTestEnv(t)
+	env.setManifestAt("/example/demo/appimage.json", env.app("demo", "1.0.0", "demo-content"))
+	work := t.TempDir()
+	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, env.srv.URL+"/example/demo/appimage.json"); err != nil {
+		t.Fatal(err)
+	}
+	assertOnlyFiles(t, work, "demo.AppImage", "demo-meta.json")
 }
 
 func TestInstallMissingArchitecture(t *testing.T) {

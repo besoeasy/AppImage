@@ -36,16 +36,21 @@ type Release struct {
 	SHA256 string `json:"sha256"`
 }
 
-// App is one appimage.json manifest fetched from a source.
+// App is one appimage.json manifest fetched from a source. The manifest
+// deliberately carries no app name: the local name is chosen at install
+// time (see Source.SuggestedName) and recorded in the sidecar metadata.
 type App struct {
-	Name     string    `json:"name"`
 	Repo     string    `json:"repo"`
 	Version  string    `json:"version"`
 	Releases []Release `json:"releases"`
 
+	// Name is the locally chosen app name, set by the client after the
+	// manifest is fetched. It is not part of the manifest schema.
+	Name string `json:"-"`
+
 	// Source is the resolved manifest URL this entry was fetched from. It
 	// is set by the fetcher and is not part of the manifest schema; the
-	// store records it so updates keep following the same source.
+	// client records it so updates keep following the same source.
 	Source string `json:"-"`
 }
 
@@ -110,30 +115,27 @@ func ValidateHTTPSURL(raw string) error {
 
 // ValidateApp checks one manifest and its releases.
 func ValidateApp(app App) error {
-	if !ValidName(app.Name) {
-		return fmt.Errorf("invalid or reserved app name %q", app.Name)
-	}
 	if err := ValidateHTTPSURL(app.Repo); err != nil {
-		return fmt.Errorf("app %q repo: %w", app.Name, err)
+		return fmt.Errorf("manifest repo: %w", err)
 	}
 	if app.Version == "" || len(app.Version) > 128 || strings.TrimSpace(app.Version) != app.Version {
-		return fmt.Errorf("app %q version must be a non-empty string without surrounding whitespace", app.Name)
+		return fmt.Errorf("manifest version must be a non-empty string without surrounding whitespace")
 	}
 	for _, r := range app.Version {
 		if unicode.IsControl(r) {
-			return fmt.Errorf("app %q version contains control characters", app.Name)
+			return fmt.Errorf("manifest version contains control characters")
 		}
 	}
 	if len(app.Releases) == 0 {
-		return fmt.Errorf("app %q has no releases", app.Name)
+		return fmt.Errorf("manifest has no releases")
 	}
 	seenArch := make(map[string]bool, len(app.Releases))
 	for i, rel := range app.Releases {
 		if err := validateRelease(rel); err != nil {
-			return fmt.Errorf("app %q release %d: %w", app.Name, i, err)
+			return fmt.Errorf("manifest release %d: %w", i, err)
 		}
 		if seenArch[rel.Arch] {
-			return fmt.Errorf("app %q has more than one %s release", app.Name, rel.Arch)
+			return fmt.Errorf("manifest has more than one %s release", rel.Arch)
 		}
 		seenArch[rel.Arch] = true
 	}
