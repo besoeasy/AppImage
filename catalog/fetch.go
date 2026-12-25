@@ -7,11 +7,12 @@ import (
 	"io"
 	"net"
 	"net/http"
+	"strings"
 	"time"
 )
 
-// MaxIndexBytes bounds the catalog size read into memory.
-const MaxIndexBytes = 10 << 20
+// MaxInfoBytes bounds one app entry size read into memory.
+const MaxInfoBytes = 1 << 20
 
 // HTTPError reports a non-200 response from a catalog or asset URL.
 type HTTPError struct {
@@ -73,15 +74,27 @@ func (f *Fetcher) HTTPClient() *http.Client {
 	return f.client
 }
 
-// GetIndex downloads and parses the catalog index over HTTPS.
-func (f *Fetcher) GetIndex(ctx context.Context, indexURL string) (Index, error) {
+// GetApp downloads and parses one app entry (<appsURL>/<name>/info.json)
+// over HTTPS.
+func (f *Fetcher) GetApp(ctx context.Context, appsURL, name string) (App, error) {
+	if !ValidName(name) {
+		return App{}, fmt.Errorf("invalid app name %q", name)
+	}
 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
 	defer cancel()
-	data, err := f.get(ctx, indexURL, MaxIndexBytes, "application/json")
+	url := strings.TrimSuffix(appsURL, "/") + "/" + name + "/info.json"
+	data, err := f.get(ctx, url, MaxInfoBytes, "application/json")
 	if err != nil {
-		return Index{}, err
+		return App{}, err
 	}
-	return ParseIndex(data)
+	app, err := ParseInfo(data)
+	if err != nil {
+		return App{}, err
+	}
+	if app.Name != name {
+		return App{}, fmt.Errorf("catalog entry %q does not match requested app %q", app.Name, name)
+	}
+	return app, nil
 }
 
 func (f *Fetcher) get(ctx context.Context, rawURL string, maxBytes int64, accept string) ([]byte, error) {

@@ -1,8 +1,7 @@
 package catalog
 
 import (
-	"os"
-	"path/filepath"
+	"encoding/json"
 	"strings"
 	"testing"
 )
@@ -20,118 +19,65 @@ func testApp(name, arch, version, digest string) App {
 	}
 }
 
-func writeInfo(t *testing.T, appsDir, dirName, body string) {
-	t.Helper()
-	dir := filepath.Join(appsDir, dirName)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+func TestParseInfoRoundTrips(t *testing.T) {
+	want := testApp("foo", "x86_64", "1.0.0", strings.Repeat("a", 64))
+	data, err := json.Marshal(want)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(dir, "info.json"), []byte(body), 0o644); err != nil {
+	got, err := ParseInfo(data)
+	if err != nil {
 		t.Fatal(err)
+	}
+	if got.Name != want.Name || got.Version != want.Version || len(got.Releases) != 1 || got.Releases[0].SHA256 != want.Releases[0].SHA256 {
+		t.Fatalf("round trip mismatch: %+v", got)
 	}
 }
 
-func TestBuildSortsAndRoundTrips(t *testing.T) {
-	appsDir := t.TempDir()
-	hash := strings.Repeat("a", 64)
-	writeInfo(t, appsDir, "zeta", `{"name":"zeta","repo":"https://github.com/example/zeta","version":"1.0.0","releases":[{"arch":"x86_64","url":"https://example.com/z.AppImage","sha256":"`+hash+`"}]}`)
-	writeInfo(t, appsDir, "alpha", `{"name":"alpha","repo":"https://github.com/example/alpha","version":"2.0.0","releases":[{"arch":"aarch64","url":"https://example.com/a.AppImage","sha256":"`+hash+`"}]}`)
-	if err := os.WriteFile(filepath.Join(appsDir, "README.md"), []byte("ignore me"), 0o644); err != nil {
-		t.Fatal(err)
-	}
-	idx, err := Build(appsDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(idx.Apps) != 2 || idx.Apps[0].Name != "alpha" || idx.Apps[1].Name != "zeta" {
-		t.Fatalf("apps not sorted: %+v", idx.Apps)
-	}
-	data, err := MarshalIndex(idx)
-	if err != nil {
-		t.Fatal(err)
-	}
-	parsed, err := ParseIndex(data)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if parsed.Apps[0].Name != "alpha" || parsed.Apps[1].Name != "zeta" {
-		t.Fatalf("round trip mismatch: %+v", parsed.Apps)
-	}
-}
-
-func TestBuildRejectsInvalidCatalog(t *testing.T) {
+func TestParseInfoRejectsInvalid(t *testing.T) {
 	hash := strings.Repeat("b", 64)
 	tests := []struct {
 		name    string
-		dir     string
 		body    string
 		wantErr string
 	}{
 		{
 			name:    "reserved name",
-			dir:     "update",
-			body:    `{"name":"update","repo":"https://example.com/r","releases":[]}`,
-			wantErr: "invalid or reserved app directory",
-		},
-		{
-			name:    "name mismatch",
-			dir:     "foo",
-			body:    `{"name":"bar","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
-			wantErr: "does not match directory",
+			body:    `{"name":"update","repo":"https://example.com/r","version":"1","releases":[]}`,
+			wantErr: "invalid or reserved app name",
 		},
 		{
 			name:    "unknown field",
-			dir:     "foo",
 			body:    `{"name":"foo","repo":"https://example.com/r","ref":"https://example.com/f.AppImage","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unknown field",
 		},
 		{
 			name:    "http url",
-			dir:     "foo",
 			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"http://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "must use https",
 		},
 		{
 			name:    "bad hash",
-			dir:     "foo",
 			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"abc"}]}`,
 			wantErr: "sha256",
 		},
 		{
 			name:    "duplicate arch",
-			dir:     "foo",
 			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"x86_64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"},{"arch":"x86_64","url":"https://example.com/g.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "more than one x86_64",
 		},
 		{
 			name:    "unsupported arch",
-			dir:     "foo",
 			body:    `{"name":"foo","repo":"https://example.com/r","version":"1","releases":[{"arch":"riscv64","url":"https://example.com/f.AppImage","sha256":"` + hash + `"}]}`,
 			wantErr: "unsupported architecture",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			appsDir := t.TempDir()
-			writeInfo(t, appsDir, tt.dir, tt.body)
-			_, err := Build(appsDir)
+			_, err := ParseInfo([]byte(tt.body))
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
-				t.Fatalf("Build() error = %v, want containing %q", err, tt.wantErr)
+				t.Fatalf("ParseInfo() error = %v, want containing %q", err, tt.wantErr)
 			}
 		})
-	}
-}
-
-func TestValidateIndexRejectsDuplicates(t *testing.T) {
-	hash := strings.Repeat("c", 64)
-	app := testApp("foo", "x86_64", "1.0.0", hash)
-	valid := Index{Apps: []App{app}}
-	if err := ValidateIndex(valid); err != nil {
-		t.Fatalf("valid index rejected: %v", err)
-	}
-	dup := valid
-	dup.Apps = []App{app, app}
-	if err := ValidateIndex(dup); err == nil {
-		t.Fatal("duplicate app accepted")
 	}
 }

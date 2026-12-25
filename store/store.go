@@ -18,10 +18,10 @@ import (
 // MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
 const MaxDownloadBytes int64 = 4 << 30
 
-// Options configures a Client. CatalogURL normally comes from the catalog
+// Options configures a Client. AppsURL normally comes from the catalog
 // package and can be overridden for tests.
 type Options struct {
-	CatalogURL string
+	AppsURL    string
 	HTTPClient *http.Client
 	Out        io.Writer
 }
@@ -45,28 +45,24 @@ func (c *Client) printf(format string, args ...any) {
 	fmt.Fprintf(c.opts.Out, format, args...)
 }
 
-func (c *Client) fetchIndex(ctx context.Context) (catalog.Index, error) {
-	idx, err := c.fetcher.GetIndex(ctx, c.opts.CatalogURL)
+func (c *Client) fetchApp(ctx context.Context, name string) (catalog.App, error) {
+	app, err := c.fetcher.GetApp(ctx, c.opts.AppsURL, name)
 	if err != nil {
-		return catalog.Index{}, fmt.Errorf("fetch catalog: %w", err)
+		return catalog.App{}, fmt.Errorf("fetch app %q: %w", name, err)
 	}
-	return idx, nil
+	return app, nil
 }
 
-func resolveRelease(idx catalog.Index, name string) (catalog.App, catalog.Release, error) {
+func releaseFor(app catalog.App) (catalog.Release, error) {
 	arch, err := catalog.RuntimeArch()
 	if err != nil {
-		return catalog.App{}, catalog.Release{}, err
-	}
-	app, ok := idx.Find(name)
-	if !ok {
-		return catalog.App{}, catalog.Release{}, fmt.Errorf("app %q not found in catalog", name)
+		return catalog.Release{}, err
 	}
 	rel, ok := app.ReleaseFor(arch)
 	if !ok {
-		return catalog.App{}, catalog.Release{}, fmt.Errorf("app %q has no release for %s", name, arch)
+		return catalog.Release{}, fmt.Errorf("app %q has no release for %s", app.Name, arch)
 	}
-	return app, rel, nil
+	return rel, nil
 }
 
 // Install downloads and installs one app into workDir, or updates it if the
@@ -75,11 +71,11 @@ func (c *Client) Install(ctx context.Context, workDir, name string) error {
 	if !catalog.ValidName(name) {
 		return fmt.Errorf("invalid app name %q", name)
 	}
-	idx, err := c.fetchIndex(ctx)
+	app, err := c.fetchApp(ctx, name)
 	if err != nil {
 		return err
 	}
-	app, rel, err := resolveRelease(idx, name)
+	rel, err := releaseFor(app)
 	if err != nil {
 		return err
 	}

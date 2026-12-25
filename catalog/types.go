@@ -16,10 +16,11 @@ import (
 // RepositoryURL is the project homepage, shown in clients' help output.
 const RepositoryURL = "https://github.com/besoeasy/AppImage"
 
-// CatalogURL locates the catalog in this GitHub repository. It can be
+// AppsURL is the base URL of the per-app catalog entries
+// (<AppsURL>/<name>/info.json) in this GitHub repository. It can be
 // overridden at build time with
-// -ldflags "-X github.com/besoeasy/AppImage/catalog.CatalogURL=value".
-var CatalogURL = "https://raw.githubusercontent.com/besoeasy/AppImage/main/dist/index.json"
+// -ldflags "-X github.com/besoeasy/AppImage/catalog.AppsURL=value".
+var AppsURL = "https://raw.githubusercontent.com/besoeasy/AppImage/main/apps"
 
 var supportedArchitectures = map[string]bool{
 	"x86_64":  true,
@@ -46,11 +47,6 @@ type App struct {
 	Repo     string    `json:"repo"`
 	Version  string    `json:"version"`
 	Releases []Release `json:"releases"`
-}
-
-// Index is the generated catalog that clients download and verify.
-type Index struct {
-	Apps []App `json:"apps"`
 }
 
 // RuntimeArch returns the catalog architecture name for the current binary.
@@ -155,31 +151,6 @@ func validateRelease(rel Release) error {
 		return errors.New("sha256 must be 64 lowercase hex characters")
 	}
 	return nil
-}
-
-// ValidateIndex checks the complete generated catalog.
-func ValidateIndex(idx Index) error {
-	seen := make(map[string]bool, len(idx.Apps))
-	for _, app := range idx.Apps {
-		if err := ValidateApp(app); err != nil {
-			return err
-		}
-		if seen[app.Name] {
-			return fmt.Errorf("duplicate app %q", app.Name)
-		}
-		seen[app.Name] = true
-	}
-	return nil
-}
-
-// Find returns the app with the given name.
-func (idx Index) Find(name string) (App, bool) {
-	for _, app := range idx.Apps {
-		if app.Name == name {
-			return app, true
-		}
-	}
-	return App{}, false
 }
 
 // ReleaseFor returns the release for arch.

@@ -8,14 +8,12 @@ import (
 	"sort"
 	"strings"
 	"testing"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "demo-appimage-v1")
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	work := t.TempDir()
 	var out bytes.Buffer
 	c := env.client(&out)
@@ -62,7 +60,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 func TestInstallRefusesUnmanagedFile(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "new-content")
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	work := t.TempDir()
 	existing := filepath.Join(work, "demo.AppImage")
 	if err := os.WriteFile(existing, []byte("my own build"), 0o755); err != nil {
@@ -83,7 +81,7 @@ func TestInstallRefusesUnmanagedFile(t *testing.T) {
 func TestInstallRejectsSymlinkedTarget(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "new-content")
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	work := t.TempDir()
 	victim := filepath.Join(work, "victim")
 	if err := os.WriteFile(victim, []byte("precious"), 0o644); err != nil {
@@ -106,7 +104,7 @@ func TestInstallRejectsChecksumMismatchAndCleansUp(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "served-content")
 	app.Releases[0].SHA256 = strings.Repeat("0", 64)
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
 	err := c.Install(context.Background(), work, "demo")
@@ -121,7 +119,7 @@ func TestInstallUnknownApp(t *testing.T) {
 	env.emptyIndex()
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
-	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "not found") {
+	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "404") {
 		t.Fatalf("Install() error = %v", err)
 	}
 	if err := c.Install(context.Background(), work, "help"); err == nil || !strings.Contains(err.Error(), "invalid app name") {
@@ -132,7 +130,7 @@ func TestInstallUnknownApp(t *testing.T) {
 func TestInstallRestoresMissingManagedFile(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "demo-appimage")
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), work, "demo"); err != nil {
@@ -204,7 +202,7 @@ func TestInstallMissingArchitecture(t *testing.T) {
 	}
 	app := env.app("demo", "1.0.0", "content")
 	app.Releases[0].Arch = other
-	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
+	env.setApps(app)
 	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), t.TempDir(), "demo"); err == nil || !strings.Contains(err.Error(), "no release for") {
 		t.Fatalf("Install() error = %v", err)

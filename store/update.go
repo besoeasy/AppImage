@@ -26,16 +26,15 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 		c.printf("No apps found in %s.\n", workDir)
 	} else {
 		c.printf("Updating %d app(s) in %s\n", len(metaFiles), workDir)
-		idx, err := c.fetchIndex(ctx)
-		if err != nil {
-			return err
-		}
 		for _, file := range metaFiles {
 			name, err := resolveMeta(workDir, file)
 			var app catalog.App
 			var rel catalog.Release
 			if err == nil {
-				app, rel, err = resolveRelease(idx, name)
+				app, err = c.fetchApp(ctx, name)
+			}
+			if err == nil {
+				rel, err = releaseFor(app)
 			}
 			if err != nil {
 				failed++

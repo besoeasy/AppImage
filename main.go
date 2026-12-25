@@ -30,8 +30,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	client := store.New(store.Options{
-		CatalogURL: catalog.CatalogURL,
-		Out:        stdout,
+		AppsURL: catalog.AppsURL,
+		Out:     stdout,
 	})
 
 	workDir, err := os.Getwd()

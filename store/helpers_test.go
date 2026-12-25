@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 
@@ -16,15 +18,16 @@ type testEnv struct {
 	t   *testing.T
 	srv *httptest.Server
 
-	mu        sync.Mutex
-	indexData []byte
-	files     map[string][]byte
+	mu    sync.Mutex
+	infos map[string][]byte
+	files map[string][]byte
 }
 
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
 	e := &testEnv{
 		t:     t,
+		infos: make(map[string][]byte),
 		files: make(map[string][]byte),
 	}
 	e.srv = httptest.NewTLSServer(http.HandlerFunc(e.handle))
@@ -35,10 +38,17 @@ func newTestEnv(t *testing.T) *testEnv {
 func (e *testEnv) handle(w http.ResponseWriter, r *http.Request) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	switch r.URL.Path {
-	case "/index.json":
-		_, _ = w.Write(e.indexData)
-	default:
+	if strings.HasPrefix(r.URL.Path, "/apps/") && strings.HasSuffix(r.URL.Path, "/info.json") {
+		name := strings.TrimSuffix(strings.TrimPrefix(r.URL.Path, "/apps/"), "/info.json")
+		data, ok := e.infos[name]
+		if !ok {
+			http.NotFound(w, r)
+			return
+		}
+		_, _ = w.Write(data)
+		return
+	}
+	{
 		data, ok := e.files[r.URL.Path]
 		if !ok {
 			http.NotFound(w, r)
@@ -58,19 +68,21 @@ func (e *testEnv) setFile(name string, data []byte) {
 	e.files["/files/"+name] = append([]byte(nil), data...)
 }
 
-func (e *testEnv) setIndex(idx catalog.Index) {
+func (e *testEnv) setApps(apps ...catalog.App) {
 	e.t.Helper()
-	data, err := catalog.MarshalIndex(idx)
-	if err != nil {
-		e.t.Fatal(err)
+	for _, app := range apps {
+		data, err := json.Marshal(app)
+		if err != nil {
+			e.t.Fatal(err)
+		}
+		e.mu.Lock()
+		e.infos[app.Name] = data
+		e.mu.Unlock()
 	}
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	e.indexData = data
 }
 
 func (e *testEnv) emptyIndex() {
-	e.setIndex(catalog.Index{Apps: []catalog.App{}})
+	e.setApps()
 }
 
 func (e *testEnv) app(name, version, content string) catalog.App {
@@ -90,7 +102,7 @@ func (e *testEnv) app(name, version, content string) catalog.App {
 
 func (e *testEnv) client(out *bytes.Buffer) *Client {
 	return New(Options{
-		CatalogURL: e.srv.URL + "/index.json",
+		AppsURL:    e.srv.URL + "/apps",
 		HTTPClient: e.srv.Client(),
 		Out:        out,
 	})

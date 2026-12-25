@@ -49,7 +49,7 @@ Each block adds the signed repository and installs `appimage`, so `apt upgrade` 
 
 1. You name an app: `appimage firefox`.
 2. `appimage` downloads it **directly from the project's GitHub release** for your architecture — nothing is mirrored or re-hosted.
-3. The catalog is fetched from this GitHub repository over HTTPS, and the download's SHA-256 is checked against the pinned value before install. A mismatch is discarded, never installed.
+3. The app's entry is fetched from this GitHub repository over HTTPS, and the download's SHA-256 is checked against the pinned value before install. A mismatch is discarded, never installed.
 4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the catalog, and only the ones that changed are updated.
 
 Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified.
@@ -75,13 +75,7 @@ appimage update        # update everything managed in this directory
 
 ### Add an app
 
-Create `apps/<name>/info.json` with the upstream repo, its version, and, per architecture, the GitHub release URL and its SHA-256. Then rebuild the catalog:
-
-```bash
-make catalog
-```
-
-This writes `dist/index.json` (committed to this repository, which is what clients fetch); the tests fail if it doesn't match `apps/`.
+Create `apps/<name>/info.json` with the upstream repo, its version, and, per architecture, the GitHub release URL and its SHA-256. Clients fetch that file directly from this repository; the tests validate every committed entry.
 
 ### Build and deploy the repository
 
@@ -101,4 +95,4 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-Layout: `main.go` is the client; `catalog/` holds the catalog logic; `store/` installs and updates; `cmd/catalog/` regenerates the catalog index; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.
+Layout: `main.go` is the client; `catalog/` holds the catalog logic (per-app `apps/<name>/info.json` fetched over HTTPS); `store/` installs and updates; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.
