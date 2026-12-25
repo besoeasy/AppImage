@@ -1,10 +1,15 @@
 # AppImage
 
-**AppImages from any source repository, installed and updated with one command.**
+**Get an AppImage from any source. Check it. Verify it. Keep it updated.**
 
-Point `appimage` at a repository containing an `appimage.json` manifest — for example `appimage github.com/appimagefinder/opencode` — and it fetches that manifest, downloads the AppImage it pins for your architecture directly from the project's release, verifies its SHA-256, and installs it. `appimage update` re-fetches the same source, so apps stay current without a central catalog.
+You name a source once — `appimage github.com/appimagefinder/opencode` — and `appimage` does the rest, in a loop with no central catalog and no account:
 
-<img src="demo.gif" alt="Terminal demo: install apps from a source repository with appimage, list them, then run appimage update" width="720">
+1. **Get** the `appimage.json` manifest the source publishes.
+2. **Check** the manifest: strict schema, your architecture, HTTPS-only URLs, well-formed checksums.
+3. **Verify** the download against the SHA-256 the manifest pins. A mismatch is discarded, never installed.
+4. **Stay updated**: the exact source is recorded next to the app, and `appimage update` re-fetches it whenever you run it — only apps whose pinned release changed are replaced.
+
+<img src="demo.gif" alt="Terminal demo: install apps from a source repository with appimage, then run appimage update" width="720">
 
 ## Supported operating systems
 
@@ -54,14 +59,27 @@ $SUDO pacman -Syu --noconfirm appimage
 
 Each block adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated.
 
-## How it works
+## How it works: get, check, verify, update
 
-1. You name a source: `appimage github.com/owner/repo`. Also accepted: `owner/repo`, full repository URLs on GitHub, GitLab, Codeberg, and Bitbucket (optionally `@branch`-pinned), or a direct `https://…/appimage.json` URL on any host.
-2. `appimage` fetches `appimage.json` from the source's root (`main`, then `master`, unless pinned) and records its exact URL next to the installed app. The manifest carries no app name: the local name is derived automatically from the source (confirmed on a terminal, or set explicitly as `appimage <name>=<source>`), so two sources publishing the same project name never collide — the second gets an owner-qualified name automatically.
-3. It downloads the release for your architecture **directly from the manifest's URL** and checks the SHA-256 against the value pinned in the manifest. A mismatch is discarded, never installed.
-4. Run `appimage update` whenever you like: every app you've installed in that directory is checked against the manifest at its recorded source, and only the ones that changed are updated.
+### 1. Get — from any source you name
 
-Apps land in the current directory as `<name>.AppImage` — no `sudo`, no daemon, no account. `appimage` never overwrites a file it doesn't manage or one you've modified, and refuses to silently switch an app to a different source.
+`appimage github.com/owner/repo` fetches the `appimage.json` at that repository's root (`main`, then `master`, unless you pin `@branch`). Also accepted: `owner/repo`, full repository URLs on GitHub, GitLab, Codeberg, and Bitbucket, or a direct `https://…/appimage.json` URL on any host. There is no central catalog to join or break — the source you name is the whole supply chain.
+
+The manifest carries no app name, so a source cannot choose its local filename: the name is derived automatically from the source you typed (confirmed on a terminal, or set explicitly as `appimage <name>=<source>`), and two sources publishing the same project never collide — the second gets an owner-qualified name automatically. Apps land in the current directory as `<name>.AppImage`, no `sudo`, no daemon, no account.
+
+### 2. Check — the manifest must be well-formed before anything is downloaded
+
+The manifest is decoded strictly: unknown fields (including a `name`) are rejected, trailing data is an error, and every release must name a supported architecture (`x86_64` or `aarch64`, no duplicates), an HTTPS URL without credentials, and a 64-character lowercase SHA-256. Your architecture's release is selected; if the manifest has none, installation stops before any AppImage is downloaded.
+
+### 3. Verify — the download must match what the manifest pinned
+
+The AppImage is downloaded **directly from the manifest's URL** — over HTTPS only, redirects included — streaming through a SHA-256 hasher (capped at 4 GiB) into a temporary file. If the digest doesn't match the value pinned in the manifest, the download is discarded and never installed. Only a verified file is renamed into place, atomically, with mode `0755`, and a `<name>-meta.json` sidecar records the app name, source repository, exact manifest URL, version, architecture, and checksum.
+
+Verification runs both ways: before replacing anything, the existing file's hash is compared against the recorded one. A file you modified since installation is refused, not overwritten — as is any file `appimage` doesn't manage.
+
+### 4. Update — keep following the source you chose
+
+The recorded source is sticky. `appimage update` scans the current directory for managed apps, re-fetches each one's manifest from its recorded URL, and applies the same check-and-verify path: up-to-date apps are left alone (no re-download), changed ones are replaced, and one app's failure doesn't stop the others. Updates always follow the source captured at install time — `appimage` refuses to silently switch an app to a different source, so an install can only ever become what its own source publishes next.
 
 ## Usage
 
