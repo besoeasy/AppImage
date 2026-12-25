@@ -1,0 +1,78 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build binaries
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+            echo "Release tags must look like vX.Y.Z" >&2
+            exit 1
+          fi
+          mkdir -p release
+          for pair in "x86_64 amd64" "aarch64 arm64"; do
+            set -- $pair
+            arch="$1"
+            goarch="$2"
+            CGO_ENABLED=0 GOOS=linux GOARCH="$goarch" go build -trimpath \
+              -ldflags "-s -w -X github.com/besoeasy/AppImage/internal/buildinfo.Version=${version}" \
+              -o "release/appimage-linux-${arch}" ./cmd/appimage
+          done
+
+      - name: Create release manifest
+        run: |
+          set -euo pipefail
+          version="${GITHUB_REF_NAME#v}"
+          x86_sha="$(sha256sum release/appimage-linux-x86_64 | awk '{print $1}')"
+          arm_sha="$(sha256sum release/appimage-linux-aarch64 | awk '{print $1}')"
+          jq -n \
+            --arg version "$version" \
+            --arg x86_url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/appimage-linux-x86_64" \
+            --arg x86_sha "$x86_sha" \
+            --arg arm_url "https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/appimage-linux-aarch64" \
+            --arg arm_sha "$arm_sha" \
+            '{schema: 1, version: $version, releases: [
+              {arch: "x86_64", url: $x86_url, sha256: $x86_sha},
+              {arch: "aarch64", url: $arm_url, sha256: $arm_sha}
+            ]}' > release/release.json
+
+      - name: Sign release manifest
+        env:
+          RELEASE_SIGNING_KEY: ${{ secrets.RELEASE_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "${RELEASE_SIGNING_KEY}" ]; then
+            echo "Missing RELEASE_SIGNING_KEY repository secret" >&2
+            exit 1
+          fi
+          umask 077
+          key_file="${RUNNER_TEMP}/release.key"
+          printf '%s\n' "${RELEASE_SIGNING_KEY}" > "${key_file}"
+          trap 'rm -f "${key_file}"' EXIT
+          go run ./cmd/catalog sign -key "${key_file}" -in release/release.json -out release/release.json.sig
+
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create "${GITHUB_REF_NAME}" release/* \
+            --title "${GITHUB_REF_NAME}" \
+            --notes "appimage ${GITHUB_REF_NAME}"
