@@ -1,4 +1,4 @@
-package store
+package client
 
 import (
 	"context"
@@ -11,8 +11,6 @@ import (
 	"os"
 	"path/filepath"
 	"time"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 // MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
@@ -29,7 +27,7 @@ type Options struct {
 // Client performs verified installs and updates.
 type Client struct {
 	opts    Options
-	fetcher *catalog.Fetcher
+	fetcher *Fetcher
 	ui      *ui
 }
 
@@ -38,41 +36,41 @@ func New(opts Options) *Client {
 	if opts.Out == nil {
 		opts.Out = io.Discard
 	}
-	return &Client{opts: opts, fetcher: catalog.NewFetcher(opts.HTTPClient), ui: newUI(opts.Out)}
+	return &Client{opts: opts, fetcher: NewFetcher(opts.HTTPClient), ui: newUI(opts.Out)}
 }
 
 func (c *Client) printf(format string, args ...any) {
 	fmt.Fprintf(c.opts.Out, format, args...)
 }
 
-func (c *Client) fetchSource(ctx context.Context, source string) (catalog.App, error) {
-	src, err := catalog.ParseSource(source)
+func (c *Client) fetchSource(ctx context.Context, source string) (App, error) {
+	src, err := ParseSource(source)
 	if err != nil {
-		return catalog.App{}, err
+		return App{}, err
 	}
 	app, err := c.fetcher.ResolveSource(ctx, src, c.opts.ManifestBases)
 	if err != nil {
-		return catalog.App{}, fmt.Errorf("fetch source %q: %w", source, err)
+		return App{}, fmt.Errorf("fetch source %q: %w", source, err)
 	}
 	return app, nil
 }
 
-func (c *Client) fetchManifest(ctx context.Context, rawURL, expectedName string) (catalog.App, error) {
+func (c *Client) fetchManifest(ctx context.Context, rawURL, expectedName string) (App, error) {
 	app, err := c.fetcher.GetManifest(ctx, rawURL, expectedName)
 	if err != nil {
-		return catalog.App{}, fmt.Errorf("fetch manifest %s: %w", rawURL, err)
+		return App{}, fmt.Errorf("fetch manifest %s: %w", rawURL, err)
 	}
 	return app, nil
 }
 
-func releaseFor(app catalog.App) (catalog.Release, error) {
-	arch, err := catalog.RuntimeArch()
+func releaseFor(app App) (Release, error) {
+	arch, err := RuntimeArch()
 	if err != nil {
-		return catalog.Release{}, err
+		return Release{}, err
 	}
 	rel, ok := app.ReleaseFor(arch)
 	if !ok {
-		return catalog.Release{}, fmt.Errorf("app %q has no release for %s", app.Name, arch)
+		return Release{}, fmt.Errorf("app %q has no release for %s", app.Name, arch)
 	}
 	return rel, nil
 }
@@ -97,9 +95,9 @@ func (c *Client) Install(ctx context.Context, workDir, source string) error {
 	return nil
 }
 
-// apply brings one app in workDir in line with the given catalog entry. It
+// apply brings one app in workDir in line with the given manifest. It
 // refuses to overwrite unmanaged or locally modified files.
-func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel catalog.Release) (string, error) {
+func (c *Client) apply(ctx context.Context, workDir string, app App, rel Release) (string, error) {
 	appPath, metaPath := appPaths(workDir, app.Name)
 	meta, metaErr := readMeta(metaPath, app.Name)
 	metaExists := metaErr == nil
@@ -174,11 +172,11 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 }
 
 func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target string, mode os.FileMode) (err error) {
-	if err := catalog.ValidateHTTPSURL(rawURL); err != nil {
+	if err := ValidateHTTPSURL(rawURL); err != nil {
 		return fmt.Errorf("refusing download: %w", err)
 	}
-	if !catalog.ValidSHA256(expectedSHA) {
-		return errors.New("catalog contains an invalid sha256")
+	if !ValidSHA256(expectedSHA) {
+		return errors.New("manifest contains an invalid sha256")
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
 	if err != nil {
@@ -192,7 +190,7 @@ func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return &catalog.HTTPError{URL: rawURL, StatusCode: resp.StatusCode}
+		return &HTTPError{URL: rawURL, StatusCode: resp.StatusCode}
 	}
 	if resp.ContentLength > MaxDownloadBytes {
 		return fmt.Errorf("download exceeds the %d byte limit", MaxDownloadBytes)

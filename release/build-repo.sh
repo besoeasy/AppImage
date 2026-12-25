@@ -4,7 +4,7 @@ set -euo pipefail
 VERSION="${VERSION:?VERSION is required}"
 PACKAGES_DIR="${PACKAGES_DIR:-release}"
 SITE_DIR="${SITE_DIR:-site}"
-SITE_CONTENT="${SITE_CONTENT:-packaging}"
+SITE_CONTENT="${SITE_CONTENT:-release}"
 PUBLIC_KEY="${REPO_PUBLIC_KEY:?REPO_PUBLIC_KEY is required}"
 
 if [ -z "${GNUPGHOME:-}" ]; then

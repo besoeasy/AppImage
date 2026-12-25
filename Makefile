@@ -10,4 +10,4 @@ build:
 	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/appimage .
 
 version:
-	@./scripts/version.sh
+	@./release/version.sh

@@ -10,8 +10,7 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/besoeasy/AppImage/catalog"
-	"github.com/besoeasy/AppImage/store"
+	"github.com/besoeasy/AppImage/client"
 )
 
 func main() {
@@ -36,7 +35,7 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		return nil
 	}
 
-	client := store.New(store.Options{
+	c := client.New(client.Options{
 		Out: stdout,
 	})
 
@@ -50,7 +49,7 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		if len(args) != 1 {
 			return errors.New("usage: appimage update")
 		}
-		return client.Update(ctx, workDir)
+		return c.Update(ctx, workDir)
 	default:
 		arg := args[0]
 		if strings.HasPrefix(arg, "-") {
@@ -59,10 +58,10 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		if len(args) != 1 {
 			return errors.New("too many arguments; run 'appimage help'")
 		}
-		if _, err := catalog.ParseSource(arg); err != nil {
+		if _, err := client.ParseSource(arg); err != nil {
 			return err
 		}
-		return client.Install(ctx, workDir, arg)
+		return c.Install(ctx, workDir, arg)
 	}
 }
 
@@ -89,5 +88,5 @@ Downloads are verified against the source's appimage.json before
 installation. Updates keep following the source recorded at install time,
 so only install from sources you trust.
 Source: %s
-`, version, catalog.RepositoryURL)
+`, version, client.RepositoryURL)
 }

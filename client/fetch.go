@@ -1,4 +1,4 @@
-package catalog
+package client
 
 import (
 	"context"
@@ -14,7 +14,7 @@ import (
 // MaxInfoBytes bounds one app entry size read into memory.
 const MaxInfoBytes = 1 << 20
 
-// HTTPError reports a non-200 response from a catalog or asset URL.
+// HTTPError reports a non-200 response from a manifest or asset URL.
 type HTTPError struct {
 	URL        string
 	StatusCode int

@@ -1,7 +1,7 @@
-// Package catalog defines the app manifest published by install sources.
+// Package client defines the app manifest published by install sources.
 // A source is any repository or URL containing an appimage.json manifest;
 // downloads are verified against the SHA-256 values that manifest pins.
-package catalog
+package client
 
 import (
 	"errors"
@@ -49,7 +49,7 @@ type App struct {
 	Source string `json:"-"`
 }
 
-// RuntimeArch returns the catalog architecture name for the current binary.
+// RuntimeArch returns the manifest architecture name for the current binary.
 func RuntimeArch() (string, error) {
 	switch runtime.GOARCH {
 	case "amd64":
@@ -66,7 +66,7 @@ func ValidName(name string) bool {
 	return namePattern.MatchString(name) && !reservedNames[name]
 }
 
-// ValidArch reports whether arch is a catalog architecture name.
+// ValidArch reports whether arch is a manifest architecture name.
 func ValidArch(arch string) bool {
 	return supportedArchitectures[arch]
 }
@@ -108,7 +108,7 @@ func ValidateHTTPSURL(raw string) error {
 	return nil
 }
 
-// ValidateApp checks one catalog entry and its releases.
+// ValidateApp checks one manifest and its releases.
 func ValidateApp(app App) error {
 	if !ValidName(app.Name) {
 		return fmt.Errorf("invalid or reserved app name %q", app.Name)

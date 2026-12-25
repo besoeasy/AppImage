@@ -101,7 +101,7 @@ for spec in "x86_64 amd64" "aarch64 arm64"; do
     -ldflags "-s -w -X main.version=${VERSION}" -o "$binary" .
   for packager in deb rpm archlinux; do
     ARCH="$goarch" VERSION="$VERSION" BINARY="$binary" \
-      nfpm package --config packaging/nfpm.yaml --packager "$packager" --target "$WORK/release/" >/dev/null
+      nfpm package --config release/nfpm.yaml --packager "$packager" --target "$WORK/release/" >/dev/null
   done
 done
 
@@ -111,7 +111,7 @@ REPO_KEY_FPR="$FPR" \
 VERSION="$VERSION" \
 PACKAGES_DIR="$WORK/release" \
 SITE_DIR="$WORK/site" \
-  scripts/build-repo.sh
+  release/build-repo.sh
 
 mkdir -p "$WORK/site/download"
 cp "$WORK/release/appimage_${VERSION}-1_amd64.deb" "$WORK/site/download/appimage_amd64.deb"

@@ -1,4 +1,4 @@
-package catalog
+package client
 
 import (
 	"encoding/json"

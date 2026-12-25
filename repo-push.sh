@@ -8,12 +8,12 @@ Usage: ./repo-push.sh
 Builds signed APT, DNF, and Arch package repositories for the AppImage client
 inside Podman and writes a static deployment folder to ./public.
 
-The version is generated automatically with scripts/version.sh using:
+The version is generated automatically with release/version.sh using:
   X.YYMM.Z  (X=major, Y=UTC YYMM, Z=UTC minutes since month start)
 It becomes both the package version and the version the packaged binary reports.
 
 The ASCII-armored private signing key is read from:
-  .keys/repo-signing-key.asc
+  ${XDG_CONFIG_HOME:-~/.config}/appimage/repo-signing-key.asc
 or REPO_SIGNING_KEY_FILE if set. If the key has a passphrase, you are prompted
 once in an interactive terminal, or you can set REPO_KEY_PASSPHRASE.
 EOF
@@ -24,7 +24,7 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   exit 0
 fi
 if [ "$#" -ne 0 ]; then
-  echo "repo-push.sh takes no arguments (version is generated from scripts/version.sh)" >&2
+  echo "repo-push.sh takes no arguments (version is generated from release/version.sh)" >&2
   usage >&2
   exit 2
 fi
@@ -32,7 +32,7 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$ROOT"
 
-VERSION="$("$ROOT/scripts/version.sh")"
+VERSION="$("$ROOT/release/version.sh")"
 echo "Using generated version: $VERSION"
 if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
   echo "Generated version is invalid: $VERSION" >&2
@@ -49,7 +49,7 @@ case "$OUT_DIR" in
     ;;
 esac
 
-KEY_FILE="${REPO_SIGNING_KEY_FILE:-$ROOT/.keys/repo-signing-key.asc}"
+KEY_FILE="${REPO_SIGNING_KEY_FILE:-${XDG_CONFIG_HOME:-$HOME/.config}/appimage/repo-signing-key.asc}"
 if [ ! -f "$KEY_FILE" ]; then
   echo "Missing signing key: $KEY_FILE" >&2
   echo "Place the ASCII-armored private key there or set REPO_SIGNING_KEY_FILE." >&2
@@ -98,7 +98,7 @@ fi
 
 IMAGE="${BUILDER_IMAGE:-localhost/appimage-builder:latest}"
 echo "Preparing Podman builder image ${IMAGE}..."
-"$PODMAN" build --quiet --tag "$IMAGE" --file "$ROOT/packaging/Containerfile" "$ROOT/packaging" >/dev/null
+"$PODMAN" build --quiet --tag "$IMAGE" --file "$ROOT/release/Containerfile" "/release" >/dev/null
 
 PODMAN_ARGS=(
   run
@@ -120,7 +120,7 @@ PODMAN_ARGS+=(
   --env GOMODCACHE=/tmp/appimage-gomodcache
   --env GOPATH=/tmp/appimage-gopath
   "$IMAGE"
-  /bin/bash /src/scripts/container-build.sh
+  /bin/bash /src/release/container-build.sh
 )
 
 echo "Building and signing AppImage ${VERSION} in Podman..."

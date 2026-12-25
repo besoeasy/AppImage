@@ -1,4 +1,4 @@
-package store
+package client
 
 import (
 	"fmt"
@@ -10,8 +10,6 @@ import (
 	"syscall"
 	"time"
 	"unsafe"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 // ui renders install progress. On a terminal it draws a single live
@@ -59,7 +57,7 @@ func termWidth(f *os.File) int {
 
 // startDownload announces a download. Plain mode keeps the historical
 // one-line message; fancy mode prints a small header block.
-func (u *ui) startDownload(app catalog.App, rel catalog.Release) {
+func (u *ui) startDownload(app App, rel Release) {
 	if !u.fancy {
 		fmt.Fprintf(u.w, "Downloading %s %s...\n", app.Name, app.Version)
 		return

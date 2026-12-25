@@ -1,4 +1,4 @@
-package store
+package client
 
 import (
 	"bytes"
@@ -6,8 +6,6 @@ import (
 	"strings"
 	"testing"
 	"time"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 func fancyUI(buf *bytes.Buffer) *ui {
@@ -26,12 +24,12 @@ func TestPlainUIForNonTerminal(t *testing.T) {
 func TestFancyDownloadHeaderAndVerified(t *testing.T) {
 	var buf bytes.Buffer
 	u := fancyUI(&buf)
-	app := catalog.App{
+	app := App{
 		Name:    "firefox",
 		Repo:    "https://github.com/pkgforge-dev/Firefox-AppImage",
 		Version: "162.0.2",
 	}
-	rel := catalog.Release{
+	rel := Release{
 		Arch:   "x86_64",
 		URL:    "https://github.com/pkgforge-dev/Firefox-AppImage/releases/download/162.0.2/Firefox-162.0.2-anylinux-x86_64.AppImage",
 		SHA256: strings.Repeat("ab", 32),
@@ -56,7 +54,7 @@ func TestFancyDownloadHeaderAndVerified(t *testing.T) {
 func TestPlainStartDownloadLine(t *testing.T) {
 	var buf bytes.Buffer
 	u := &ui{w: &buf}
-	u.startDownload(catalog.App{Name: "firefox", Version: "162.0.2"}, catalog.Release{Arch: "x86_64"})
+	u.startDownload(App{Name: "firefox", Version: "162.0.2"}, Release{Arch: "x86_64"})
 	if got, want := buf.String(), "Downloading firefox 162.0.2...\n"; got != want {
 		t.Fatalf("plain line = %q, want %q", got, want)
 	}

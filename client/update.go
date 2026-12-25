@@ -1,4 +1,4 @@
-package store
+package client
 
 import (
 	"context"
@@ -7,8 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 // Update brings every app managed by *-meta.json in workDir up to date with
@@ -28,8 +26,8 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 		c.printf("Updating %d app(s) in %s\n", len(metaFiles), workDir)
 		for _, file := range metaFiles {
 			name, meta, err := resolveMeta(workDir, file)
-			var app catalog.App
-			var rel catalog.Release
+			var app App
+			var rel Release
 			if err == nil {
 				app, err = c.fetchManifest(ctx, meta.Source, meta.Name)
 			}
@@ -66,7 +64,7 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 // resolveMeta validates the app name and sidecar file for a scanned entry.
 func resolveMeta(workDir, file string) (string, Meta, error) {
 	name := strings.TrimSuffix(file, metaSuffix)
-	if !catalog.ValidName(name) {
+	if !ValidName(name) {
 		return name, Meta{}, fmt.Errorf("invalid app name %q", name)
 	}
 	meta, err := readMeta(filepath.Join(workDir, file), name)

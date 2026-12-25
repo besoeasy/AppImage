@@ -1,4 +1,4 @@
-package store
+package client
 
 import (
 	"bytes"
@@ -10,8 +10,6 @@ import (
 	"strings"
 	"sync"
 	"testing"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 type testEnv struct {
@@ -68,7 +66,7 @@ func (e *testEnv) setFile(name string, data []byte) {
 }
 
 // setManifestAt registers app as the manifest served at path.
-func (e *testEnv) setManifestAt(path string, app catalog.App) {
+func (e *testEnv) setManifestAt(path string, app App) {
 	e.t.Helper()
 	data, err := json.Marshal(app)
 	if err != nil {
@@ -81,7 +79,7 @@ func (e *testEnv) setManifestAt(path string, app catalog.App) {
 
 // setApps registers each app as the manifest of example/<name> on the main
 // branch, so tests install from the source "example/<name>".
-func (e *testEnv) setApps(apps ...catalog.App) {
+func (e *testEnv) setApps(apps ...App) {
 	e.t.Helper()
 	for _, app := range apps {
 		e.setManifestAt("/example/"+app.Name+"/main/appimage.json", app)
@@ -94,14 +92,14 @@ func (e *testEnv) emptyIndex() {
 	e.manifests = make(map[string][]byte)
 }
 
-func (e *testEnv) app(name, version, content string) catalog.App {
+func (e *testEnv) app(name, version, content string) App {
 	fileName := name + "-" + version + ".AppImage"
 	e.setFile(fileName, []byte(content))
-	return catalog.App{
+	return App{
 		Name:    name,
 		Repo:    "https://github.com/example/" + name,
 		Version: version,
-		Releases: []catalog.Release{{
+		Releases: []Release{{
 			Arch:   mustArch(e.t),
 			URL:    e.fileURL(fileName),
 			SHA256: sha256Hex([]byte(content)),
@@ -119,7 +117,7 @@ func (e *testEnv) client(out *bytes.Buffer) *Client {
 
 func mustArch(t *testing.T) string {
 	t.Helper()
-	arch, err := catalog.RuntimeArch()
+	arch, err := RuntimeArch()
 	if err != nil {
 		t.Skip(err)
 	}

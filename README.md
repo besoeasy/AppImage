@@ -4,7 +4,7 @@
 
 Point `appimage` at a repository containing an `appimage.json` manifest — for example `appimage github.com/appimagefinder/opencode` — and it fetches that manifest, downloads the AppImage it pins for your architecture directly from the project's release, verifies its SHA-256, and installs it. `appimage update` re-fetches the same source, so apps stay current without a central catalog.
 
-<img src="docs/demo.gif" alt="Terminal demo: install firefox and helium with appimage, list them, then run appimage update" width="720">
+<img src="demo.gif" alt="Terminal demo: install firefox and helium with appimage, list them, then run appimage update" width="720">
 
 ## Supported operating systems
 
@@ -113,7 +113,7 @@ Keep the manifest current as part of the release process — regenerate the chec
 
 ### Build and deploy the repository
 
-Requirements: Linux and Podman. The signing key lives at `.keys/repo-signing-key.asc` (mode `600`, never committed or uploaded):
+Requirements: Linux and Podman. The signing key lives at `${XDG_CONFIG_HOME:-~/.config}/appimage/repo-signing-key.asc` (mode `600`, never committed or uploaded; override with `REPO_SIGNING_KEY_FILE`):
 
 ```bash
 ./repo-push.sh
@@ -131,4 +131,4 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-Layout: `main.go` is the client; `catalog/` holds manifest parsing, source resolution, and HTTPS fetching; `store/` installs and updates from the recorded sources; `packaging/`, `scripts/`, and `repo-push.sh` build and sign the repositories.
+Layout: `main.go` is the CLI; `client/` holds manifest parsing, source resolution, HTTPS fetching, installs, updates, and sidecar metadata; `release/` (with `repo-push.sh`) builds and signs the repositories.

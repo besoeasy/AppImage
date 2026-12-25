@@ -1,6 +1,6 @@
-// Package store implements the appimage client: verified installs, updates,
-// and local sidecar metadata.
-package store
+// Package client implements the appimage client: source manifests,
+// verified installs, updates, and local sidecar metadata.
+package client
 
 import (
 	"crypto/sha256"
@@ -13,8 +13,6 @@ import (
 	"path/filepath"
 	"strings"
 	"unicode"
-
-	"github.com/besoeasy/AppImage/catalog"
 )
 
 const (
@@ -40,13 +38,13 @@ func appPaths(workDir, name string) (appPath, metaPath string) {
 }
 
 func validateMeta(meta Meta, expectedName string) error {
-	if !catalog.ValidName(expectedName) || meta.Name != expectedName {
+	if !ValidName(expectedName) || meta.Name != expectedName {
 		return fmt.Errorf("metadata name %q does not match %q", meta.Name, expectedName)
 	}
-	if err := catalog.ValidateHTTPSURL(meta.Repo); err != nil {
+	if err := ValidateHTTPSURL(meta.Repo); err != nil {
 		return fmt.Errorf("metadata repo: %w", err)
 	}
-	if err := catalog.ValidateHTTPSURL(meta.Source); err != nil {
+	if err := ValidateHTTPSURL(meta.Source); err != nil {
 		return fmt.Errorf("metadata source %q is missing or invalid; reinstall the app from a source with appimage.json: %w", meta.Source, err)
 	}
 	if meta.Version == "" || len(meta.Version) > 128 || strings.TrimSpace(meta.Version) != meta.Version {
@@ -57,10 +55,10 @@ func validateMeta(meta Meta, expectedName string) error {
 			return errors.New("metadata version contains control characters")
 		}
 	}
-	if !catalog.ValidArch(meta.Arch) {
+	if !ValidArch(meta.Arch) {
 		return fmt.Errorf("metadata arch %q is unsupported", meta.Arch)
 	}
-	if !catalog.ValidSHA256(meta.SHA256) {
+	if !ValidSHA256(meta.SHA256) {
 		return errors.New("metadata sha256 is invalid")
 	}
 	return nil
@@ -92,7 +90,7 @@ func readMeta(path, expectedName string) (Meta, error) {
 	return meta, nil
 }
 
-func metaFor(app catalog.App, rel catalog.Release) Meta {
+func metaFor(app App, rel Release) Meta {
 	return Meta{
 		Name:    app.Name,
 		Repo:    app.Repo,
