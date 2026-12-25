@@ -201,16 +201,18 @@ make build                                   # bin/appimage
 ### Layout
 
 ```text
+main.go                       client binary (with main_test.go)
+catalog/                      catalog schema/signing/verification/fetching, catalog URL and embedded public key
+store/                        install, update, metadata
+cmd/catalog/                  catalog keygen/build/sign tools
 apps/<name>/info.json         catalog source of truth
 dist/index.json(.sig)         signed catalog
-cmd/appimage/                 client binary
-cmd/catalog/                  catalog keygen/build/sign tools
-internal/buildinfo/           URLs and embedded catalog public key
-internal/catalog/             catalog schema/signing/verification/fetching
-internal/store/               install, update, metadata
 packaging/Containerfile       Podman builder image
 packaging/nfpm.yaml           .deb, .rpm, and .pkg.tar.zst package definition
-packaging/site/               Cloudflare Pages landing page and package configs
+packaging/index.html          Cloudflare Pages landing page
+packaging/appimage.list       APT repository configuration
+packaging/appimage.repo       DNF repository configuration
+packaging/appimage.conf       Arch repository configuration
 scripts/build-repo.sh         builds signed APT, DNF, and Arch repositories
 scripts/container-build.sh    in-container test/build/package/sign entrypoint
 repo-push.sh                  local Podman build entrypoint

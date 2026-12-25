@@ -10,9 +10,8 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/besoeasy/AppImage/internal/buildinfo"
-	"github.com/besoeasy/AppImage/internal/catalog"
-	"github.com/besoeasy/AppImage/internal/store"
+	"github.com/besoeasy/AppImage/catalog"
+	"github.com/besoeasy/AppImage/store"
 )
 
 func main() {
@@ -31,8 +30,8 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	client := store.New(store.Options{
-		CatalogURL:       buildinfo.CatalogURL,
-		CatalogPublicKey: buildinfo.CatalogPublicKey,
+		CatalogURL:       catalog.CatalogURL,
+		CatalogPublicKey: catalog.CatalogPublicKey,
 		Out:              stdout,
 	})
 
@@ -76,5 +75,5 @@ Installed files:
 
 Downloads are verified against a signed catalog before installation.
 Source: %s
-`, buildinfo.RepositoryURL)
+`, catalog.RepositoryURL)
 }

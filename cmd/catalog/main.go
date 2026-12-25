@@ -10,7 +10,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/besoeasy/AppImage/internal/catalog"
+	"github.com/besoeasy/AppImage/catalog"
 )
 
 func main() {

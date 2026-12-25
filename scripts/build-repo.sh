@@ -4,7 +4,7 @@ set -euo pipefail
 VERSION="${VERSION:?VERSION is required}"
 PACKAGES_DIR="${PACKAGES_DIR:-release}"
 SITE_DIR="${SITE_DIR:-site}"
-SITE_CONTENT="${SITE_CONTENT:-packaging/site}"
+SITE_CONTENT="${SITE_CONTENT:-packaging}"
 PUBLIC_KEY="${REPO_PUBLIC_KEY:?REPO_PUBLIC_KEY is required}"
 
 if [ -z "${GNUPGHOME:-}" ]; then
@@ -27,7 +27,9 @@ fi
 
 rm -rf "$SITE_DIR"
 mkdir -p "$SITE_DIR"
-cp -a "$SITE_CONTENT"/. "$SITE_DIR"/
+for f in index.html appimage.list appimage.repo appimage.conf; do
+  cp "$SITE_CONTENT/$f" "$SITE_DIR/"
+done
 cp "$PUBLIC_KEY" "$SITE_DIR/appimage.gpg"
 
 # APT repository

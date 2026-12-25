@@ -6,12 +6,10 @@ import (
 	"reflect"
 	"testing"
 	"time"
-
-	"github.com/besoeasy/AppImage/internal/buildinfo"
 )
 
 func TestCommittedCatalogIsSignedAndCurrent(t *testing.T) {
-	indexPath := filepath.Join("..", "..", "dist", "index.json")
+	indexPath := filepath.Join("..", "dist", "index.json")
 	data, err := os.ReadFile(indexPath)
 	if err != nil {
 		t.Fatalf("read committed catalog: %v", err)
@@ -20,7 +18,7 @@ func TestCommittedCatalogIsSignedAndCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read committed catalog signature: %v", err)
 	}
-	pub, err := ParsePublic(buildinfo.CatalogPublicKey)
+	pub, err := ParsePublic(CatalogPublicKey)
 	if err != nil {
 		t.Fatalf("embedded catalog public key is invalid: %v", err)
 	}
@@ -31,7 +29,7 @@ func TestCommittedCatalogIsSignedAndCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("committed catalog is invalid: %v", err)
 	}
-	built, err := Build(filepath.Join("..", "..", "apps"), time.Now())
+	built, err := Build(filepath.Join("..", "apps"), time.Now())
 	if err != nil {
 		t.Fatalf("build catalog from apps/: %v", err)
 	}

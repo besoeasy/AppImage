@@ -11,14 +11,14 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/besoeasy/AppImage/internal/catalog"
+	"github.com/besoeasy/AppImage/catalog"
 )
 
 // MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
 const MaxDownloadBytes int64 = 4 << 30
 
 // Options configures a Client. URLs and public keys normally come from
-// internal/buildinfo and can be overridden for tests.
+// the catalog package and can be overridden for tests.
 type Options struct {
 	CatalogURL       string
 	CatalogPublicKey string

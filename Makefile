@@ -9,7 +9,7 @@ vet:
 	go vet ./...
 
 build:
-	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/appimage ./cmd/appimage
+	CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o bin/appimage .
 
 catalog:
 	@test -f "$(CATALOG_KEY)" || (echo "missing catalog key: $(CATALOG_KEY) (set CATALOG_KEY=...)" >&2; exit 1)

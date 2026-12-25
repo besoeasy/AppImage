@@ -15,6 +15,17 @@ import (
 
 const Schema = 1
 
+// RepositoryURL is the project homepage, shown in clients' help output.
+const RepositoryURL = "https://github.com/besoeasy/AppImage"
+
+// CatalogURL and CatalogPublicKey locate and verify the signed catalog.
+// They can be overridden at build time with
+// -ldflags "-X github.com/besoeasy/AppImage/catalog.Name=value".
+var (
+	CatalogURL       = "https://raw.githubusercontent.com/besoeasy/AppImage/main/dist/index.json"
+	CatalogPublicKey = "t+L5NOcQUQPMSFKdsVUUYNJ4OREDg67pvnng9L8eZP0="
+)
+
 var supportedArchitectures = map[string]bool{
 	"x86_64":  true,
 	"aarch64": true,

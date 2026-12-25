@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/besoeasy/AppImage/internal/catalog"
+	"github.com/besoeasy/AppImage/catalog"
 )
 
 // Update brings every app managed by *-meta.json in workDir up to date with

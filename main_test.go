@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/besoeasy/AppImage/internal/buildinfo"
+	"github.com/besoeasy/AppImage/catalog"
 )
 
 func TestHelpOutput(t *testing.T) {
@@ -16,7 +16,7 @@ func TestHelpOutput(t *testing.T) {
 			t.Fatalf("run(%v) = %v", args, err)
 		}
 		text := out.String()
-		for _, want := range []string{"appimage <app-name>", "appimage update", "appimage help", buildinfo.RepositoryURL} {
+		for _, want := range []string{"appimage <app-name>", "appimage update", "appimage help", catalog.RepositoryURL} {
 			if !strings.Contains(text, want) {
 				t.Fatalf("help(%v) missing %q:\n%s", args, want, text)
 			}
