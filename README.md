@@ -19,28 +19,37 @@ Get AppImages directly from their open-source projects on GitHub — no mirrors,
 Debian / Ubuntu:
 
 ```bash
-sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null
-curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null
-sudo apt update && sudo apt install -y appimage
+# Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO apt update && $SUDO apt install -y curl gpg ca-certificates
+$SUDO install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | $SUDO tee /etc/apt/keyrings/appimage.gpg >/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | $SUDO tee /etc/apt/sources.list.d/appimage.list >/dev/null
+$SUDO apt update && $SUDO apt install -y appimage
 ```
 
 Fedora / RHEL:
 
 ```bash
-sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
-sudo dnf install -y appimage
+# Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO dnf install -y curl
+$SUDO curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+$SUDO dnf install -y appimage
 ```
 
 Arch Linux / Arch Linux ARM:
 
 ```bash
+# Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO pacman -Sy --needed --noconfirm curl gnupg
 curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
 FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')"
-sudo pacman-key --add /tmp/appimage.gpg
-sudo pacman-key --lsign-key "$FPR"
-curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null
-sudo pacman -Syu appimage
+$SUDO pacman-key --add /tmp/appimage.gpg
+$SUDO pacman-key --lsign-key "$FPR"
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | $SUDO tee -a /etc/pacman.conf >/dev/null
+$SUDO pacman -Syu --noconfirm appimage
 ```
 
 Each block adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated.

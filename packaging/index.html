@@ -80,26 +80,35 @@
 
     <section class="cmd active" id="cmd-debian">
       <div class="cmd-head"><span class="cmd-label">Debian / Ubuntu</span></div>
-      <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg &gt;/dev/null
-curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list &gt;/dev/null
-sudo apt update &amp;&amp; sudo apt install -y appimage</code></pre>
+      <pre><code># Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO apt update &amp;&amp; $SUDO apt install -y curl gpg ca-certificates
+$SUDO install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | $SUDO tee /etc/apt/keyrings/appimage.gpg &gt;/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | $SUDO tee /etc/apt/sources.list.d/appimage.list &gt;/dev/null
+$SUDO apt update &amp;&amp; $SUDO apt install -y appimage</code></pre>
     </section>
 
     <section class="cmd" id="cmd-fedora">
       <div class="cmd-head"><span class="cmd-label">Fedora / RHEL</span></div>
-      <pre><code>sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
-sudo dnf install -y appimage</code></pre>
+      <pre><code># Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO dnf install -y curl
+$SUDO curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+$SUDO dnf install -y appimage</code></pre>
     </section>
 
     <section class="cmd" id="cmd-arch">
       <div class="cmd-head"><span class="cmd-label">Arch Linux</span></div>
-      <pre><code>curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+      <pre><code># Install prerequisites (works as root or with sudo)
+if [ "$(id -u)" -eq 0 ]; then SUDO=; else SUDO=sudo; fi
+$SUDO pacman -Sy --needed --noconfirm curl gnupg
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
 FPR="$(gpg --show-keys --with-colons /tmp/appimage.gpg | awk -F: '$1=="fpr"{print $10; exit}')"
-sudo pacman-key --add /tmp/appimage.gpg
-sudo pacman-key --lsign-key "$FPR"
-curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf &gt;/dev/null
-sudo pacman -Syu appimage</code></pre>
+$SUDO pacman-key --add /tmp/appimage.gpg
+$SUDO pacman-key --lsign-key "$FPR"
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | $SUDO tee -a /etc/pacman.conf &gt;/dev/null
+$SUDO pacman -Syu --noconfirm appimage</code></pre>
     </section>
 
     <p class="note">Adds the signed repository, so system upgrades keep <code>appimage</code> updated.</p>
