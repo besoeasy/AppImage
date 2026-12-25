@@ -35,16 +35,16 @@ var namePattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$`)
 
 // Release describes one downloadable AppImage for a specific architecture.
 type Release struct {
-	Version string `json:"version"`
-	Arch    string `json:"arch"`
-	URL     string `json:"url"`
-	SHA256  string `json:"sha256"`
+	Arch   string `json:"arch"`
+	URL    string `json:"url"`
+	SHA256 string `json:"sha256"`
 }
 
 // App is one catalog entry, sourced from apps/<name>/info.json.
 type App struct {
 	Name     string    `json:"name"`
 	Repo     string    `json:"repo"`
+	Version  string    `json:"version"`
 	Releases []Release `json:"releases"`
 }
 
@@ -120,6 +120,14 @@ func ValidateApp(app App) error {
 	if err := ValidateHTTPSURL(app.Repo); err != nil {
 		return fmt.Errorf("app %q repo: %w", app.Name, err)
 	}
+	if app.Version == "" || len(app.Version) > 128 || strings.TrimSpace(app.Version) != app.Version {
+		return fmt.Errorf("app %q version must be a non-empty string without surrounding whitespace", app.Name)
+	}
+	for _, r := range app.Version {
+		if unicode.IsControl(r) {
+			return fmt.Errorf("app %q version contains control characters", app.Name)
+		}
+	}
 	if len(app.Releases) == 0 {
 		return fmt.Errorf("app %q has no releases", app.Name)
 	}
@@ -137,14 +145,6 @@ func ValidateApp(app App) error {
 }
 
 func validateRelease(rel Release) error {
-	if rel.Version == "" || len(rel.Version) > 128 || strings.TrimSpace(rel.Version) != rel.Version {
-		return errors.New("version must be a non-empty string without surrounding whitespace")
-	}
-	for _, r := range rel.Version {
-		if unicode.IsControl(r) {
-			return errors.New("version contains control characters")
-		}
-	}
 	if !supportedArchitectures[rel.Arch] {
 		return fmt.Errorf("unsupported architecture %q", rel.Arch)
 	}

@@ -66,7 +66,7 @@ appimage update        # update everything managed in this directory
 
 ### Add an app
 
-Create `apps/<name>/info.json` with the upstream repo and, per architecture, the GitHub release URL and its SHA-256. Then rebuild the catalog:
+Create `apps/<name>/info.json` with the upstream repo, its version, and, per architecture, the GitHub release URL and its SHA-256. Then rebuild the catalog:
 
 ```bash
 make catalog

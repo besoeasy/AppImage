@@ -1,15 +1,14 @@
 {
   "name": "opencode",
   "repo": "https://github.com/anomalyco/opencode",
+  "version": "2.6.7",
   "releases": [
     {
-      "version": "2.6.7",
       "arch": "x86_64",
       "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-linux-x86_64.AppImage",
       "sha256": "fb4107af00a74399028f8f3c12e747001c5897c6a40dba08a877c0fd96a276c2"
     },
     {
-      "version": "2.6.7",
       "arch": "aarch64",
       "url": "https://github.com/anomalyco/opencode/releases/download/v2.6.7/opencode-desktop-linux-arm64.AppImage",
       "sha256": "a58ad58ba092e8d37c2bced52ab8c5656b278c80474bef8451e3c95a258fced9"

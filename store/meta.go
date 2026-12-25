@@ -92,7 +92,7 @@ func metaFor(app catalog.App, rel catalog.Release) Meta {
 	return Meta{
 		Name:    app.Name,
 		Repo:    app.Repo,
-		Version: rel.Version,
+		Version: app.Version,
 		Arch:    rel.Arch,
 		SHA256:  rel.SHA256,
 	}

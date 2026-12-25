@@ -77,13 +77,13 @@ func (e *testEnv) app(name, version, content string) catalog.App {
 	fileName := name + "-" + version + ".AppImage"
 	e.setFile(fileName, []byte(content))
 	return catalog.App{
-		Name: name,
-		Repo: "https://github.com/example/" + name,
+		Name:    name,
+		Repo:    "https://github.com/example/" + name,
+		Version: version,
 		Releases: []catalog.Release{{
-			Version: version,
-			Arch:    mustArch(e.t),
-			URL:     e.fileURL(fileName),
-			SHA256:  sha256Hex([]byte(content)),
+			Arch:   mustArch(e.t),
+			URL:    e.fileURL(fileName),
+			SHA256: sha256Hex([]byte(content)),
 		}},
 	}
 }

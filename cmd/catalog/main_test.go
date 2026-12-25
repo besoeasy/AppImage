@@ -16,7 +16,7 @@ func TestBuild(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(appsDir, "demo"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	infoJSON := `{"name":"demo","repo":"https://example.com/demo","releases":[{"version":"1.0.0","arch":"x86_64","url":"https://example.com/demo.AppImage","sha256":"` + strings.Repeat("a", 64) + `"}]}`
+	infoJSON := `{"name":"demo","repo":"https://example.com/demo","version":"1.0.0","releases":[{"arch":"x86_64","url":"https://example.com/demo.AppImage","sha256":"` + strings.Repeat("a", 64) + `"}]}`
 	if err := os.WriteFile(filepath.Join(appsDir, "demo", "info.json"), []byte(infoJSON), 0o644); err != nil {
 		t.Fatal(err)
 	}

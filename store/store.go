@@ -126,26 +126,26 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 					return "", err
 				}
 			}
-			return fmt.Sprintf("up to date (%s)", rel.Version), nil
+			return fmt.Sprintf("up to date (%s)", app.Version), nil
 		}
 		if sum != meta.SHA256 {
 			return "", fmt.Errorf("%s was modified since installation; refusing to overwrite", filepath.Base(appPath))
 		}
-		c.printf("Downloading %s %s...\n", app.Name, rel.Version)
+		c.printf("Downloading %s %s...\n", app.Name, app.Version)
 		if err := c.downloadToPath(ctx, rel.URL, rel.SHA256, appPath, 0o755); err != nil {
 			return "", err
 		}
 		if err := saveMeta(workDir, wanted); err != nil {
 			return "", err
 		}
-		if meta.Version == rel.Version {
-			return fmt.Sprintf("updated to %s (contents changed)", rel.Version), nil
+		if meta.Version == app.Version {
+			return fmt.Sprintf("updated to %s (contents changed)", app.Version), nil
 		}
-		return fmt.Sprintf("updated %s -> %s", meta.Version, rel.Version), nil
+		return fmt.Sprintf("updated %s -> %s", meta.Version, app.Version), nil
 	}
 
 	// Fresh install, or restoring a managed AppImage whose file disappeared.
-	c.printf("Downloading %s %s...\n", app.Name, rel.Version)
+	c.printf("Downloading %s %s...\n", app.Name, app.Version)
 	if err := c.downloadToPath(ctx, rel.URL, rel.SHA256, appPath, 0o755); err != nil {
 		return "", err
 	}
@@ -157,9 +157,9 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 		return "", err
 	}
 	if metaExists {
-		return fmt.Sprintf("installed %s (missing file restored)", rel.Version), nil
+		return fmt.Sprintf("installed %s (missing file restored)", app.Version), nil
 	}
-	return fmt.Sprintf("installed %s", rel.Version), nil
+	return fmt.Sprintf("installed %s", app.Version), nil
 }
 
 func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target string, mode os.FileMode) error {
