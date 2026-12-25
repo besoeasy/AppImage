@@ -1,0 +1,17 @@
+{
+  "name": "drawio",
+  "repo": "https://github.com/jgraph/drawio-desktop",
+  "version": "33.0.9",
+  "releases": [
+    {
+      "arch": "x86_64",
+      "url": "https://github.com/jgraph/drawio-desktop/releases/download/v33.0.9/drawio-x86_64-33.0.9.AppImage",
+      "sha256": "3e7e6ccd3a4b7af622bb32850cfe87a01548194f0c966cb7aea6b69cf43294bc"
+    },
+    {
+      "arch": "aarch64",
+      "url": "https://github.com/jgraph/drawio-desktop/releases/download/v33.0.9/drawio-arm64-33.0.9.AppImage",
+      "sha256": "41b2a0a40b1a09e6bc5a8858ec81f23511c500990a6b182e9fc260f708f05f9d"
+    }
+  ]
+}
