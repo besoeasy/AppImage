@@ -3,15 +3,14 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: ./repo-push.sh [VERSION|auto]
+Usage: ./repo-push.sh
 
 Builds signed APT, DNF, and Arch package repositories for the AppImage client
 inside Podman and writes a static deployment folder to ./public.
 
-VERSION is MAJOR.MINOR.PATCH (for example 1.2612.34920). It becomes both the
-package version and the version the packaged binary reports. If omitted or set
-to "auto", a version is generated with scripts/version.sh using the scheme:
+The version is generated automatically with scripts/version.sh using:
   X.YYMM.Z  (X=major, Y=UTC YYMM, Z=UTC minutes since month start)
+It becomes both the package version and the version the packaged binary reports.
 
 The ASCII-armored private signing key is read from:
   .keys/repo-signing-key.asc
@@ -24,7 +23,8 @@ if [ "${1:-}" = "-h" ] || [ "${1:-}" = "--help" ]; then
   usage
   exit 0
 fi
-if [ "$#" -gt 1 ]; then
+if [ "$#" -ne 0 ]; then
+  echo "repo-push.sh takes no arguments (version is generated from scripts/version.sh)" >&2
   usage >&2
   exit 2
 fi
@@ -32,13 +32,10 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$ROOT"
 
-VERSION="${1:-auto}"
-if [ "$VERSION" = "auto" ]; then
-  VERSION="$("$ROOT/scripts/version.sh")"
-  echo "Using generated version: $VERSION"
-fi
+VERSION="$("$ROOT/scripts/version.sh")"
+echo "Using generated version: $VERSION"
 if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-  echo "Version must use MAJOR.MINOR.PATCH format (for example 1.2612.34920)" >&2
+  echo "Generated version is invalid: $VERSION" >&2
   exit 1
 fi
 
