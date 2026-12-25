@@ -37,9 +37,10 @@ mkdir -p "$APT_POOL" "$APT_DIR/dists/stable/main/binary-amd64" "$APT_DIR/dists/s
 cp "$PACKAGES_DIR/appimage_${VERSION}-1_amd64.deb" "$APT_POOL/"
 cp "$PACKAGES_DIR/appimage_${VERSION}-1_arm64.deb" "$APT_POOL/"
 for arch in amd64 arm64; do
-  packages_dir="$APT_DIR/dists/stable/main/binary-${arch}"
+  # Publish only the uncompressed index. CDN edges commonly cache .gz files by
+  # extension beyond the signed Release lifetime, which can serve a stale
+  # Packages index after a new release.
   (cd "$APT_DIR" && dpkg-scanpackages -a "$arch" pool/main/a/appimage /dev/null > "dists/stable/main/binary-${arch}/Packages")
-  gzip -9 -n -c "$packages_dir/Packages" > "$packages_dir/Packages.gz"
 done
 (
   cd "$APT_DIR"
