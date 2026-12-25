@@ -28,6 +28,13 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 		printHelp(stdout)
 		return nil
 	}
+	if args[0] == "version" || args[0] == "--version" || args[0] == "-v" {
+		if len(args) != 1 {
+			return errors.New("usage: appimage version")
+		}
+		fmt.Fprintf(stdout, "appimage %s\n", version)
+		return nil
+	}
 
 	client := store.New(store.Options{
 		AppsURL: catalog.AppsURL,
@@ -61,12 +68,13 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 }
 
 func printHelp(w io.Writer) {
-	fmt.Fprintf(w, `appimage - verified AppImage installs and updates
+	fmt.Fprintf(w, `appimage %s - verified AppImage installs and updates
 
 Usage:
   appimage <app-name>   Download an app into the current directory
   appimage update       Update the apps in the current directory
   appimage help         Show this help
+  appimage --version    Show version
 
 Installed files:
   <app-name>.AppImage
@@ -74,5 +82,5 @@ Installed files:
 
 Downloads are verified against the catalog before installation.
 Source: %s
-`, catalog.RepositoryURL)
+`, version, catalog.RepositoryURL)
 }

@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -16,10 +17,25 @@ func TestHelpOutput(t *testing.T) {
 			t.Fatalf("run(%v) = %v", args, err)
 		}
 		text := out.String()
-		for _, want := range []string{"appimage <app-name>", "appimage update", "appimage help", catalog.RepositoryURL} {
+		for _, want := range []string{"appimage " + version, "appimage <app-name>", "appimage update", "appimage help", "appimage --version", catalog.RepositoryURL} {
 			if !strings.Contains(text, want) {
 				t.Fatalf("help(%v) missing %q:\n%s", args, want, text)
 			}
+		}
+	}
+}
+
+func TestVersionOutput(t *testing.T) {
+	if !regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+$`).MatchString(version) {
+		t.Fatalf("version %q is not MAJOR.MINOR.PATCH", version)
+	}
+	for _, args := range [][]string{{"version"}, {"--version"}, {"-v"}} {
+		var out bytes.Buffer
+		if err := run(context.Background(), args, &out); err != nil {
+			t.Fatalf("run(%v) = %v", args, err)
+		}
+		if got, want := out.String(), "appimage "+version+"\n"; got != want {
+			t.Fatalf("version(%v) = %q, want %q", args, got, want)
 		}
 	}
 }
@@ -30,6 +46,7 @@ func TestArgumentErrors(t *testing.T) {
 		wantErr string
 	}{
 		{[]string{"update", "extra"}, "usage: appimage update"},
+		{[]string{"--version", "extra"}, "usage: appimage version"},
 		{[]string{"demo", "extra"}, "too many arguments"},
 		{[]string{"-x"}, "unknown option"},
 		{[]string{"../demo"}, "invalid app name"},

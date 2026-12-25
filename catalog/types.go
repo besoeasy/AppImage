@@ -28,8 +28,9 @@ var supportedArchitectures = map[string]bool{
 }
 
 var reservedNames = map[string]bool{
-	"help":   true,
-	"update": true,
+	"help":    true,
+	"update":  true,
+	"version": true,
 }
 
 var namePattern = regexp.MustCompile(`^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$`)

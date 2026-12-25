@@ -98,7 +98,7 @@ for spec in "x86_64 amd64" "aarch64 arm64"; do
   read -r arch goarch <<< "$spec"
   binary="$WORK/release/appimage-linux-${arch}"
   CGO_ENABLED=0 GOOS=linux GOARCH="$goarch" go build -trimpath \
-    -ldflags "-s -w" -o "$binary" .
+    -ldflags "-s -w -X main.version=${VERSION}" -o "$binary" .
   for packager in deb rpm archlinux; do
     ARCH="$goarch" VERSION="$VERSION" BINARY="$binary" \
       nfpm package --config packaging/nfpm.yaml --packager "$packager" --target "$WORK/release/" >/dev/null

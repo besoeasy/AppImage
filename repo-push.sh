@@ -3,12 +3,13 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: ./repo-push.sh [YYYY.MM.DD]
+Usage: ./repo-push.sh VERSION
 
 Builds signed APT, DNF, and Arch package repositories for the AppImage client
 inside Podman and writes a static deployment folder to ./public.
 
-If no version is supplied, the current UTC date is used.
+VERSION is required, in MAJOR.MINOR.PATCH format (for example 0.0.1). It
+becomes both the package version and the version the packaged binary reports.
 
 The ASCII-armored private signing key is read from:
   .keys/repo-signing-key.asc
@@ -29,14 +30,14 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$ROOT"
 
-VERSION="${1:-$(date -u +%Y.%m.%d)}"
-if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]{4}\.[0-9]{2}\.[0-9]{2}$'; then
-  echo "Version must use YYYY.MM.DD format (for example 2026.12.25)" >&2
+if [ -z "${1:-}" ]; then
+  echo "Version argument is required (for example 0.0.1)" >&2
+  usage >&2
   exit 1
 fi
-parsed_version="$(date -u -d "${VERSION//./-}" +%Y.%m.%d 2>/dev/null || true)"
-if [ "$parsed_version" != "$VERSION" ]; then
-  echo "Version is not a valid calendar date: $VERSION" >&2
+VERSION="$1"
+if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+  echo "Version must use MAJOR.MINOR.PATCH format (for example 0.0.1)" >&2
   exit 1
 fi
 

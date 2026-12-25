@@ -82,7 +82,7 @@ Create `apps/<name>/info.json` with the upstream repo, its version, and, per arc
 Requirements: Linux and Podman. The signing key lives at `.keys/repo-signing-key.asc` (mode `600`, never committed or uploaded):
 
 ```bash
-./repo-push.sh            # or ./repo-push.sh YYYY.MM.DD
+./repo-push.sh 0.0.1
 ```
 
 This tests, builds, and signs everything for both architectures, writing a static site to `public/`. Deploy that folder to any static host.
