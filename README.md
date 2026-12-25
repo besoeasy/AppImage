@@ -1,27 +1,21 @@
-# AppImage
+# appimage
 
-**Get an AppImage from any source. Check it. Verify it. Keep it updated.**
+**Install AppImages straight from a project's repository. Update them all with one command.**
 
-You name a source once — `appimage github.com/appimagefinder/opencode` — and `appimage` does the rest, in a loop with no central catalog and no account:
+AppImages are easy to run and hard to keep current: when a new release comes out you have to find the release page, download the file again, make it executable, and delete the old one. `appimage` replaces all of that. You name a source once, and from then on `appimage update` keeps that app up to date.
 
-1. **Get** the `appimage.json` manifest the source publishes.
-2. **Check** the manifest: strict schema, your architecture, HTTPS-only URLs, well-formed checksums.
-3. **Verify** the download against the SHA-256 the manifest pins. A mismatch is discarded, never installed.
-4. **Stay updated**: the exact source is recorded next to the app, and `appimage update` re-fetches it whenever you run it — only apps whose pinned release changed are replaced.
+There is no store, no catalog and no account. Any repository with an `appimage.json` file is a source, and every download is checked against the SHA-256 checksum that source publishes.
 
 <img src="demo.gif" alt="Terminal demo: install apps from a source repository with appimage, then run appimage update" width="720">
 
-## Supported operating systems
+## Quick start
 
-| Operating system | How you get `appimage` | Architectures |
-| --- | --- | --- |
-| Debian / Ubuntu | Signed APT repository (`.deb`) | `amd64`, `arm64` |
-| Fedora / RHEL | Signed DNF repository (`.rpm`) | `x86_64`, `aarch64` |
-| Arch Linux / Arch Linux ARM | Signed pacman repository | `x86_64`, `aarch64` |
+### 1. Install `appimage`
 
-### Install
+Pick your distribution. Each block adds a signed package repository, so your normal system upgrade (`apt upgrade`, `dnf upgrade`, `pacman -Syu`) keeps `appimage` up to date.
 
-Debian / Ubuntu:
+<details open>
+<summary><strong>Debian / Ubuntu</strong> (amd64, arm64)</summary>
 
 ```bash
 # Install prerequisites (works as root or with sudo)
@@ -33,7 +27,10 @@ curl -fsSL https://appimage.besoeasy.com/appimage.list | $SUDO tee /etc/apt/sour
 $SUDO apt update && $SUDO apt install -y appimage
 ```
 
-Fedora / RHEL:
+</details>
+
+<details>
+<summary><strong>Fedora / RHEL</strong> (x86_64, aarch64)</summary>
 
 ```bash
 # Install prerequisites (works as root or with sudo)
@@ -43,7 +40,10 @@ $SUDO curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d
 $SUDO dnf install -y appimage
 ```
 
-Arch Linux / Arch Linux ARM:
+</details>
+
+<details>
+<summary><strong>Arch Linux / Arch Linux ARM</strong> (x86_64, aarch64)</summary>
 
 ```bash
 # Install prerequisites (works as root or with sudo)
@@ -57,54 +57,145 @@ curl -fsSL https://appimage.besoeasy.com/appimage.conf | $SUDO tee -a /etc/pacma
 $SUDO pacman -Syu --noconfirm appimage
 ```
 
-Each block adds the signed repository and installs `appimage`, so `apt upgrade` / `dnf upgrade` / `pacman -Syu` keep it updated.
+</details>
 
-## How it works: get, check, verify, update
+**Other distributions:** the same packages are published at `https://appimage.besoeasy.com/download/` (`appimage_amd64.deb`, `appimage_x86_64.rpm`, `appimage_x86_64.pkg.tar.zst`, and matching `arm64` / `aarch64` files) with a `SHA256SUMS` file. Download the one for your system and check it before installing it with your package manager:
 
-### 1. Get — from any source you name
+```bash
+curl -fsSLO https://appimage.besoeasy.com/download/appimage_amd64.deb
+curl -fsSLO https://appimage.besoeasy.com/download/SHA256SUMS
+sha256sum --ignore-missing -c SHA256SUMS
+```
 
-`appimage github.com/owner/repo` fetches the `appimage.json` at that repository's root (`main`, then `master`, unless you pin `@branch`). Also accepted: `owner/repo`, full repository URLs on GitHub, GitLab, Codeberg, and Bitbucket, or a direct `https://…/appimage.json` URL on any host. There is no central catalog to join or break — the source you name is the whole supply chain.
+### 2. Install an app
 
-The manifest carries no app name, so a source cannot choose its local filename: the name is derived automatically from the source you typed (confirmed on a terminal, or set explicitly as `appimage <name>=<source>`), and two sources publishing the same project never collide — the second gets an owner-qualified name automatically. Apps land in the current directory as `<name>.AppImage`, no `sudo`, no daemon, no account.
+```bash
+mkdir -p ~/Apps && cd ~/Apps
+appimage appimagefinder/opencode
+appimage appimagefinder/openchamber
+./opencode.AppImage
+```
 
-### 2. Check — the manifest must be well-formed before anything is downloaded
+In a terminal, `appimage` confirms the app name, then shows the download and the checksum result:
 
-The manifest is decoded strictly: unknown fields (including a `name`) are rejected, trailing data is an error, and every release must name a supported architecture (`x86_64` or `aarch64`, no duplicates), an HTTPS URL without credentials, and a 64-character lowercase SHA-256. Your architecture's release is selected; if the manifest has none, installation stops before any AppImage is downloaded.
+```text
+~/Apps $ appimage appimagefinder/opencode
+App name [opencode]:
+opencode 2.6.7 · x86_64
+  repo    https://github.com/appimagefinder/opencode
+  manifest https://raw.githubusercontent.com/appimagefinder/opencode/main/appimage.json
+  source  opencode-desktop-linux-x86_64.AppImage · github.com
+  █████████████████████████████████████  100%  187.7 MiB / 187.7 MiB  28.7 MiB/s
+  ✓ SHA-256 verified  fb4107af00a7…
+opencode: installed 2.6.7
+```
 
-### 3. Verify — the download must match what the manifest pinned
+Press Enter to accept the suggested name, or type one of your own. When `appimage` is not attached to a terminal, for example inside a script, it uses the suggested name without asking.
 
-The AppImage is downloaded **directly from the manifest's URL** — over HTTPS only, redirects included — streaming through a SHA-256 hasher (capped at 4 GiB) into a temporary file. If the digest doesn't match the value pinned in the manifest, the download is discarded and never installed. Only a verified file is renamed into place, atomically, with mode `0755`, and a `<name>-meta.json` sidecar records the app name, source repository, exact manifest URL, version, architecture, and checksum.
-
-Verification runs both ways: before replacing anything, the existing file's hash is compared against the recorded one. A file you modified since installation is refused, not overwritten — as is any file `appimage` doesn't manage.
-
-### 4. Update — keep following the source you chose
-
-The recorded source is sticky. `appimage update` scans the current directory for managed apps, re-fetches each one's manifest from its recorded URL, and applies the same check-and-verify path: up-to-date apps are left alone (no re-download), changed ones are replaced, and one app's failure doesn't stop the others. Updates always follow the source captured at install time — `appimage` refuses to silently switch an app to a different source, so an install can only ever become what its own source publishes next.
-
-## Usage
+### 3. Update your apps
 
 ```bash
 cd ~/Apps
-appimage github.com/appimagefinder/opencode   # install opencode here (name derived automatically)
-./opencode.AppImage                          # run it
-
-appimage cool=github.com/owner/repo          # explicit local name: installs as cool.AppImage
-appimage https://example.com/appimage.json   # direct manifest URL on any host
-
-appimage update                              # update everything managed in this directory
+appimage update
 ```
+
+```text
+~/Apps $ appimage update
+Updating 2 app(s) in /home/you/Apps
+openchamber: up to date (2.12.0)
+opencode: up to date (2.6.7)
+App summary: 0 updated, 2 up to date, 0 failed.
+```
+
+## Why appimage
+
+- **Any repository is a source.** GitHub, GitLab, Codeberg, Bitbucket, or any URL over HTTPS. There is no catalog to join, so nothing central can go down and nobody has to approve an app before you can install it.
+- **Every download is verified.** A download must match the SHA-256 checksum in the source's `appimage.json`. If it doesn't, it is thrown away and never installed.
+- **Files come straight from the project.** `appimage` downloads from the URL in the manifest, usually the project's own release page. Nothing is re-hosted or proxied.
+- **Nothing runs in the background.** No daemon, no root and no account. Apps are ordinary files in a folder you choose.
+- **Updates are safe to interrupt.** A new version is written to a temporary file and moved into place only after it has been verified.
+- **Small and self-contained.** A single static binary of roughly 7 MB, written in Go with no third-party dependencies.
+- **Works in scripts.** Live progress in a terminal, plain text when the output is piped, and `NO_COLOR` is respected.
+
+## Usage
+
+| Command | What it does |
+| --- | --- |
+| `appimage <source>` | Installs the app published at `<source>` into the current directory |
+| `appimage <name>=<source>` | Same, but installs it as `<name>.AppImage` |
+| `appimage update` | Updates every app installed in the current directory |
+| `appimage help` | Shows usage |
+| `appimage --version` | Prints the version |
+
+### Ways to name a source
+
+| You type | Meaning |
+| --- | --- |
+| `github.com/owner/repo` | A repository on GitHub, GitLab, Codeberg or Bitbucket |
+| `owner/repo` | Shorthand for a GitHub repository |
+| `github.com/owner/repo@branch` | Reads the manifest from one branch. Without it, `main` is tried, then `master` |
+| `https://example.com/path/appimage.json` | A manifest hosted anywhere over HTTPS |
+| `https://github.com/owner/repo/blob/main/appimage.json` | The file URL copied from a repository's web interface |
+
+### App names
+
+The manifest does not contain a name, so the name of the file on your computer is up to you.
+
+- By default the name comes from the repository: `appimagefinder/opencode` is installed as `opencode.AppImage`.
+- To choose your own, put it before the source: `appimage editor=appimagefinder/opencode` installs `editor.AppImage`.
+- If another app in the folder already uses that name, `appimage` offers a longer name such as `appimagefinder-opencode`, or asks you for one.
+- Names use lowercase letters, digits and hyphens.
+
+### What gets installed
+
+An app named `opencode` is two files in the current directory:
+
+```text
+opencode.AppImage      the app itself, ready to run
+opencode-meta.json     where it came from: source, version, architecture and checksum
+```
+
+Nothing is written anywhere else. To remove an app, delete both of its files.
+
+## How it works
+
+1. **Get the manifest.** `appimage` fetches `appimage.json` from the source you named. It lists the current version and, for each architecture, the download URL and SHA-256 checksum of the AppImage.
+2. **Check the manifest.** Before anything is downloaded, the manifest must be well-formed: no unknown fields, HTTPS URLs without credentials, a valid checksum, and a release for your computer (`x86_64` or `aarch64`).
+3. **Verify the download.** The AppImage is downloaded over HTTPS and hashed as it arrives. If the hash differs from the one in the manifest, the download is discarded.
+4. **Remember the source.** The exact address of the manifest is stored next to the app. When you run `appimage update`, it is read again for every app in the folder, and only apps whose checksum has changed are downloaded again.
 
 ## Security
 
-- Trust sits with the source you name: whoever controls that repository controls its `appimage.json` — the version, the download URL, and the pinned checksum. Only install from sources you trust; AppImages run unsandboxed with your privileges.
-- The recorded source is sticky: updates (and reinstalls) always follow the manifest URL captured at install time, the client refuses to switch sources, everything is HTTPS-only, and downloads are SHA-256-verified and installed atomically. Because the manifest carries no name, a source cannot choose its local filename — the name comes from the source you typed and your confirmation.
-- Honest limit: the checksum proves the download matches the manifest, not that the manifest or the AppImage is benign. When a project hosts its own `appimage.json`, trusting it is the same trust as downloading its release directly.
+### What `appimage` refuses to do
+
+- Install a download that does not match the checksum in the manifest.
+- Leave a half-downloaded file in place. A new version is moved into place only after it has been verified.
+- Download over plain HTTP, including redirects.
+- Overwrite a file it did not install, or one that you have changed since installing it.
+- Switch an app to a source other than the one it was installed from.
+- Write anything outside the current directory.
+- Let one failing app stop the others during `appimage update`.
+
+### What it cannot protect you from
+
+A checksum proves that a download matches the manifest. It does not prove that the manifest or the app is safe. Whoever controls the source repository decides which version you get, so only install from sources you trust. AppImages run with your user's privileges and are not sandboxed.
+
+## Troubleshooting
+
+| Message | What to do |
+| --- | --- |
+| `no appimage.json found in source` | The repository has no manifest. See [Publish your app](#publish-your-app). |
+| `has no release for x86_64` | The source does not publish an AppImage for your computer's architecture. |
+| `was modified since installation; refusing to overwrite` | You changed the AppImage after installing it. Delete `<name>.AppImage` and `<name>-meta.json`, then install it again. |
+| `refusing to switch sources` | You are installing from a different source than before. Delete `<name>.AppImage` and `<name>-meta.json`, then install it again. |
+| `already exists and is not managed by appimage` | A file with that name is already in the folder. Move it, remove it, or install under another name. |
+| The AppImage does not start and mentions FUSE | Many AppImages need FUSE to run. Install it (`sudo apt install libfuse2` on Debian and Ubuntu) or start the app with `--appimage-extract-and-run`. |
 
 ## For maintainers
 
-### Publish an app as a source
+### Publish your app
 
-Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, Bitbucket, or anywhere reachable over HTTPS):
+Add an `appimage.json` file to the root of your repository. That is the whole integration: there is no account, no submission process and no change to how you release your AppImages.
 
 ```json
 {
@@ -124,13 +215,22 @@ Put an `appimage.json` at the root of any repository (GitHub, GitLab, Codeberg, 
 }
 ```
 
-- The manifest deliberately has no `name` field: users pick the local app name at install time (automatic by default, or `<name>=<source>`), and it is recorded in their sidecar metadata. The schema is strict — unknown fields, including `name`, are rejected, so publish exactly the fields shown above.
-- There is no upstream field either: the source repository you name is the anchor — it is recorded in the metadata (`repo`, plus the exact resolved `source` URL) and updates follow it, refusing to switch sources.
-- `releases` holds one entry per architecture (`x86_64`, `aarch64`) with the HTTPS download URL and the SHA-256 of that file.
+To get a checksum, run `sha256sum` on the file you published:
 
-Keep the manifest current as part of the release process — regenerate the checksums whenever the AppImages change. The manifest may live in the upstream repository itself or in a small wrapper repository pointing at the upstream releases; users install either with `appimage github.com/<owner>/<repo>`.
+```bash
+sha256sum myapp-1.2.3-x86_64.AppImage
+```
 
-### Build and deploy the repository
+The rules are strict, so publish exactly the fields shown above:
+
+- `version` is the version string that users see when they install or update.
+- `releases` has one entry per architecture. `arch` is `x86_64` or `aarch64`, `url` is an HTTPS link to the AppImage, and `sha256` is its checksum.
+- Unknown fields are rejected, including a `name`. Users choose the local name when they install.
+- Update the file whenever you publish a new AppImage. Your users receive the new version the next time they run `appimage update`.
+
+You do not have to be the author of an app to publish a manifest. If a project you like does not have one, create a small repository with an `appimage.json` that points to its releases. Anyone can then install it with `appimage github.com/<you>/<repo>`.
+
+### Build and publish the package repositories
 
 Requirements: Linux and Podman. The signing key lives at `${XDG_CONFIG_HOME:-~/.config}/appimage/repo-signing-key.asc` (mode `600`, never committed or uploaded; override with `REPO_SIGNING_KEY_FILE`):
 
@@ -138,9 +238,9 @@ Requirements: Linux and Podman. The signing key lives at `${XDG_CONFIG_HOME:-~/.
 ./repo-push.sh
 ```
 
-Version scheme: `X.YYMM.Z` where `X` is the manual major, `YYMM` is the UTC year+month (e.g. `2612` = 2026-12), and `Z` is UTC minutes since the start of that month. The version is monotonic and used for both the package and the binary (`appimage --version`).
+Version scheme: `X.YYMM.Z` where `X` is the manual major, `YYMM` is the UTC year and month (for example `2612` for 2026-12), and `Z` is the number of UTC minutes since the start of that month. The version is monotonic and is used for both the package and the binary (`appimage --version`).
 
-This tests, builds, and signs everything for both architectures, writing a static site to `public/`. Deploy that folder to any static host.
+This tests, builds and signs everything for both architectures, and writes a static site to `public/`. Deploy that folder to any static host.
 
 ### Development
 
@@ -150,4 +250,8 @@ go vet ./...
 make build                # bin/appimage
 ```
 
-Layout: `main.go` is the CLI; `client/` holds manifest parsing, source resolution, HTTPS fetching, installs, updates, and sidecar metadata; `release/` (with `repo-push.sh`) builds and signs the repositories.
+`main.go` is the command-line interface. `client/` handles sources, manifests, downloads, verification, updates and metadata. `release/`, together with `repo-push.sh`, builds and signs the package repositories.
+
+---
+
+`appimage` is an independent project and is not affiliated with the AppImage project ([appimage.org](https://appimage.org)).
