@@ -132,4 +132,4 @@ mkdir -p "$OUT_DIR"
 find "$OUT_DIR" -mindepth 1 -maxdepth 1 -exec rm -rf -- {} +
 cp -a "$WORK/site/." "$OUT_DIR/"
 
-echo "Repository site ready for Cloudflare Pages (version ${VERSION})."
+echo "Repository site ready (version ${VERSION})."

@@ -83,7 +83,7 @@ for arch in x86_64 aarch64; do
     -o "$arch_dir/$pkg_file.sig" "$arch_dir/$pkg_file"
   (cd "$arch_dir" && repo-add --sign --key "$KEY_FPR" appimage.db.tar.gz "$pkg_file")
   # repo-add creates convenience symlinks; publish regular files so every
-  # static host (including Cloudflare Pages) serves them unchanged.
+  # static host serves them unchanged.
   for link in appimage.db appimage.db.sig appimage.files appimage.files.sig; do
     if [ -L "$arch_dir/$link" ]; then
       target="$(readlink -f "$arch_dir/$link")"
