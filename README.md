@@ -56,14 +56,6 @@ appimage helium        # ...and helium alongside it
 appimage update        # update everything managed in this directory
 ```
 
-## Available apps
-
-- `firefox` — [pkgforge-dev/Firefox-AppImage](https://github.com/pkgforge-dev/Firefox-AppImage)
-- `helium` — [imputnet/helium-linux](https://github.com/imputnet/helium-linux)
-- `motrix` — [agalwood/Motrix](https://github.com/agalwood/Motrix)
-- `openchamber` — [openchamber/openchamber](https://github.com/openchamber/openchamber)
-- `opencode` — [anomalyco/opencode](https://github.com/anomalyco/opencode)
-
 ## Security
 
 - The catalog is Ed25519-signed and verified against a key embedded in the binary before parsing; downloads are HTTPS-only and SHA-256-verified, installed atomically.
