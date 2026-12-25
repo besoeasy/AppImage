@@ -117,7 +117,7 @@ The client is a static Go binary (`CGO_ENABLED=0`) with no runtime dependencies.
 
 ### Releases
 
-Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`. It builds `appimage-linux-x86_64` and `appimage-linux-aarch64`, creates `release.json`, signs it as `release.json.sig`, and publishes a GitHub release.
+Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version such as `0.1.0`. The workflow builds `appimage-linux-x86_64` and `appimage-linux-aarch64`, creates `release.json`, signs it as `release.json.sig`, and publishes the `v<version>` GitHub release.
 
 Add the release private key as the repository secret `RELEASE_SIGNING_KEY` (the contents of `release.key`).
 
