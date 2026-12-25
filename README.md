@@ -82,8 +82,11 @@ Create `apps/<name>/info.json` with the upstream repo, its version, and, per arc
 Requirements: Linux and Podman. The signing key lives at `.keys/repo-signing-key.asc` (mode `600`, never committed or uploaded):
 
 ```bash
-./repo-push.sh 0.0.1
+./repo-push.sh          # auto-generates version (X.YYMM.Z)
+# or: ./repo-push.sh 1.2612.34920
 ```
+
+Version scheme: `X.YYMM.Z` where `X` is the manual major, `YYMM` is the UTC year+month (e.g. `2612` = 2026-12), and `Z` is UTC minutes since the start of that month. The version is monotonic and used for both the package and the binary (`appimage --version`).
 
 This tests, builds, and signs everything for both architectures, writing a static site to `public/`. Deploy that folder to any static host.
 

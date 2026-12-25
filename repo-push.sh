@@ -3,13 +3,15 @@ set -euo pipefail
 
 usage() {
   cat <<'EOF'
-Usage: ./repo-push.sh VERSION
+Usage: ./repo-push.sh [VERSION|auto]
 
 Builds signed APT, DNF, and Arch package repositories for the AppImage client
 inside Podman and writes a static deployment folder to ./public.
 
-VERSION is required, in MAJOR.MINOR.PATCH format (for example 0.0.1). It
-becomes both the package version and the version the packaged binary reports.
+VERSION is MAJOR.MINOR.PATCH (for example 1.2612.34920). It becomes both the
+package version and the version the packaged binary reports. If omitted or set
+to "auto", a version is generated with scripts/version.sh using the scheme:
+  X.YYMM.Z  (X=major, Y=UTC YYMM, Z=UTC minutes since month start)
 
 The ASCII-armored private signing key is read from:
   .keys/repo-signing-key.asc
@@ -30,14 +32,13 @@ fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 cd "$ROOT"
 
-if [ -z "${1:-}" ]; then
-  echo "Version argument is required (for example 0.0.1)" >&2
-  usage >&2
-  exit 1
+VERSION="${1:-auto}"
+if [ "$VERSION" = "auto" ]; then
+  VERSION="$("$ROOT/scripts/version.sh")"
+  echo "Using generated version: $VERSION"
 fi
-VERSION="$1"
 if ! printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-  echo "Version must use MAJOR.MINOR.PATCH format (for example 0.0.1)" >&2
+  echo "Version must use MAJOR.MINOR.PATCH format (for example 1.2612.34920)" >&2
   exit 1
 fi
 
