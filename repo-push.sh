@@ -6,8 +6,7 @@ usage() {
 Usage: ./repo-push.sh [YYYY.MM.DD]
 
 Builds signed APT, DNF, and Arch package repositories for the AppImage client
-inside Podman and writes a static Cloudflare Pages deployment folder to
-./public.
+inside Podman and writes a static deployment folder to ./public.
 
 If no version is supplied, the current UTC date is used.
 
@@ -129,6 +128,5 @@ echo "Building and signing AppImage ${VERSION} in Podman..."
 "$PODMAN" "${PODMAN_ARGS[@]}"
 
 echo
-echo "Built Cloudflare Pages folder: $OUT_DIR"
-echo "Deploy it, for example:"
-echo "  npx wrangler pages deploy \"$OUT_DIR\" --project-name appimage"
+echo "Built deployment folder: $OUT_DIR"
+echo "Deploy that folder to any static host to publish the repository."
