@@ -4,15 +4,19 @@ A small, signed app store for Linux AppImages. One static binary installs and up
 
 ## Install
 
-Download a package from [Releases](https://github.com/besoeasy/AppImage/releases):
+### Debian / Ubuntu (`amd64`)
 
 ```bash
-# Debian / Ubuntu
-sudo apt install ./appimage_2026.12.25-1_amd64.deb      # or -1_arm64.deb
-
-# Fedora / RHEL
-sudo dnf install ./appimage-2026.12.25-1.x86_64.rpm     # or .aarch64.rpm
+curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_amd64.deb -o /tmp/appimage.deb && sudo apt install -y /tmp/appimage.deb
 ```
+
+### Fedora / RHEL (`x86_64`)
+
+```bash
+curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_x86_64.rpm -o /tmp/appimage.rpm && sudo dnf install -y /tmp/appimage.rpm
+```
+
+On ARM, use `appimage_arm64.deb` (Debian/Ubuntu) or `appimage_aarch64.rpm` (Fedora/RHEL). Versioned packages are also available on [Releases](https://github.com/besoeasy/AppImage/releases).
 
 The packages install `/usr/bin/appimage` and are managed by your system package manager.
 

@@ -69,6 +69,16 @@ jobs:
               "$nfpm" package --config packaging/nfpm.yaml --packager rpm --target release/
           done
 
+      - name: Create stable package aliases
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          cp "release/appimage_${VERSION}-1_amd64.deb" release/appimage_amd64.deb
+          cp "release/appimage_${VERSION}-1_arm64.deb" release/appimage_arm64.deb
+          cp "release/appimage-${VERSION}-1.x86_64.rpm" release/appimage_x86_64.rpm
+          cp "release/appimage-${VERSION}-1.aarch64.rpm" release/appimage_aarch64.rpm
+
       - name: Create checksums
         run: |
           set -euo pipefail
@@ -85,5 +95,5 @@ jobs:
             --title "${TAG}" \
             --notes "appimage ${TAG}
 
-          Debian/Ubuntu: sudo apt install ./appimage_${VERSION}-1_amd64.deb
-          Fedora/RHEL: sudo dnf install ./appimage-${VERSION}-1.x86_64.rpm"
+          Debian/Ubuntu: curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_amd64.deb -o /tmp/appimage.deb && sudo apt install -y /tmp/appimage.deb
+          Fedora/RHEL: curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_x86_64.rpm -o /tmp/appimage.rpm && sudo dnf install -y /tmp/appimage.rpm"
