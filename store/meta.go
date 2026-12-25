@@ -18,7 +18,6 @@ import (
 )
 
 const (
-	MetaSchema   = 1
 	maxMetaBytes = 64 << 10
 	appSuffix    = ".AppImage"
 	metaSuffix   = "-meta.json"
@@ -28,7 +27,6 @@ const (
 // state used to list and verify managed files; the catalog remains the
 // authority for downloads.
 type Meta struct {
-	Schema  int    `json:"schema"`
 	Name    string `json:"name"`
 	Repo    string `json:"repo"`
 	Version string `json:"version"`
@@ -41,9 +39,6 @@ func appPaths(workDir, name string) (appPath, metaPath string) {
 }
 
 func validateMeta(meta Meta, expectedName string) error {
-	if meta.Schema != MetaSchema {
-		return fmt.Errorf("unsupported metadata schema %d", meta.Schema)
-	}
 	if !catalog.ValidName(expectedName) || meta.Name != expectedName {
 		return fmt.Errorf("metadata name %q does not match %q", meta.Name, expectedName)
 	}
@@ -95,7 +90,6 @@ func readMeta(path, expectedName string) (Meta, error) {
 
 func metaFor(app catalog.App, rel catalog.Release) Meta {
 	return Meta{
-		Schema:  MetaSchema,
 		Name:    app.Name,
 		Repo:    app.Repo,
 		Version: rel.Version,

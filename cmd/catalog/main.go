@@ -6,7 +6,6 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"time"
 
 	"github.com/besoeasy/AppImage/catalog"
 )
@@ -51,7 +50,7 @@ func build(args []string, stdout io.Writer) error {
 	if fs.NArg() != 0 {
 		return fmt.Errorf("usage: catalog build -apps <dir> -out <index.json>")
 	}
-	idx, err := catalog.Build(*appsDir, time.Now().UTC())
+	idx, err := catalog.Build(*appsDir)
 	if err != nil {
 		return err
 	}

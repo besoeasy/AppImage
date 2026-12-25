@@ -11,19 +11,19 @@ import (
 	"github.com/besoeasy/AppImage/catalog"
 )
 
-func indexWith(updatedAt string, apps ...catalog.App) catalog.Index {
-	return catalog.Index{Schema: catalog.Schema, GeneratedAt: updatedAt, Apps: apps}
+func indexWith(apps ...catalog.App) catalog.Index {
+	return catalog.Index{Apps: apps}
 }
 
 func TestUpdateConvergesAppsToCatalog(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("demo", "1.0.0", "demo-v1")))
+	env.setIndex(indexWith(env.app("demo", "1.0.0", "demo-v1")))
 	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
 
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", env.app("demo", "2.0.0", "demo-v2")))
+	env.setIndex(indexWith(env.app("demo", "2.0.0", "demo-v2")))
 	var out bytes.Buffer
 	if err := env.client(&out).Update(context.Background(), work); err != nil {
 		t.Fatal(err)
@@ -62,7 +62,7 @@ func TestUpdateConvergesAppsToCatalog(t *testing.T) {
 func TestUpdateSkipsLocallyModifiedApp(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("demo", "1.0.0", "demo-v1")))
+	env.setIndex(indexWith(env.app("demo", "1.0.0", "demo-v1")))
 	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestUpdateSkipsLocallyModifiedApp(t *testing.T) {
 	if err := os.WriteFile(appPath, []byte("my local changes"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", env.app("demo", "2.0.0", "demo-v2")))
+	env.setIndex(indexWith(env.app("demo", "2.0.0", "demo-v2")))
 	var out bytes.Buffer
 	err := env.client(&out).Update(context.Background(), work)
 	if err == nil {
@@ -92,13 +92,13 @@ func TestUpdateSkipsLocallyModifiedApp(t *testing.T) {
 func TestUpdateKeepsOldVersionOnChecksumFailure(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("demo", "1.0.0", "demo-v1")))
+	env.setIndex(indexWith(env.app("demo", "1.0.0", "demo-v1")))
 	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
 	bad := env.app("demo", "2.0.0", "demo-v2")
 	bad.Releases[0].SHA256 = strings.Repeat("1", 64)
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", bad))
+	env.setIndex(indexWith(bad))
 	var out bytes.Buffer
 	err := env.client(&out).Update(context.Background(), work)
 	if err == nil {
@@ -121,13 +121,13 @@ func TestUpdateKeepsOldVersionOnChecksumFailure(t *testing.T) {
 func TestUpdateRefusesRepoSwitch(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("demo", "1.0.0", "demo-v1")))
+	env.setIndex(indexWith(env.app("demo", "1.0.0", "demo-v1")))
 	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
 	moved := env.app("demo", "2.0.0", "demo-v2")
 	moved.Repo = "https://github.com/someone-else/demo"
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", moved))
+	env.setIndex(indexWith(moved))
 	var out bytes.Buffer
 	if err := env.client(&out).Update(context.Background(), work); err == nil {
 		t.Fatal("Update() switched repos")
@@ -144,7 +144,7 @@ func TestUpdateRefusesRepoSwitch(t *testing.T) {
 func TestUpdateRecoversStaleMetadata(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("demo", "1.0.0", "demo-v1")))
+	env.setIndex(indexWith(env.app("demo", "1.0.0", "demo-v1")))
 	if err := env.client(&bytes.Buffer{}).Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
@@ -152,7 +152,7 @@ func TestUpdateRecoversStaleMetadata(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(work, "demo.AppImage"), []byte("demo-v2"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", env.app("demo", "2.0.0", "demo-v2")))
+	env.setIndex(indexWith(env.app("demo", "2.0.0", "demo-v2")))
 	var out bytes.Buffer
 	if err := env.client(&out).Update(context.Background(), work); err != nil {
 		t.Fatal(err)
@@ -169,7 +169,7 @@ func TestUpdateRecoversStaleMetadata(t *testing.T) {
 func TestUpdateBrokenMetaDoesNotStopOthers(t *testing.T) {
 	env := newTestEnv(t)
 	work := t.TempDir()
-	env.setIndex(indexWith("2026-12-25T00:00:00Z", env.app("good", "1.0.0", "good-v1"), env.app("broken", "1.0.0", "broken-v1")))
+	env.setIndex(indexWith(env.app("good", "1.0.0", "good-v1"), env.app("broken", "1.0.0", "broken-v1")))
 	client := env.client(&bytes.Buffer{})
 	if err := client.Install(context.Background(), work, "good"); err != nil {
 		t.Fatal(err)
@@ -180,7 +180,7 @@ func TestUpdateBrokenMetaDoesNotStopOthers(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(work, "broken-meta.json"), []byte("{not json"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	env.setIndex(indexWith("2026-12-26T00:00:00Z", env.app("good", "2.0.0", "good-v2"), env.app("broken", "2.0.0", "broken-v2")))
+	env.setIndex(indexWith(env.app("good", "2.0.0", "good-v2"), env.app("broken", "2.0.0", "broken-v2")))
 	var out bytes.Buffer
 	err := env.client(&out).Update(context.Background(), work)
 	if err == nil {

@@ -10,11 +10,8 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
-	"time"
 	"unicode"
 )
-
-const Schema = 1
 
 // RepositoryURL is the project homepage, shown in clients' help output.
 const RepositoryURL = "https://github.com/besoeasy/AppImage"
@@ -53,9 +50,7 @@ type App struct {
 
 // Index is the generated catalog that clients download and verify.
 type Index struct {
-	Schema      int    `json:"schema"`
-	GeneratedAt string `json:"generated_at"`
-	Apps        []App  `json:"apps"`
+	Apps []App `json:"apps"`
 }
 
 // RuntimeArch returns the catalog architecture name for the current binary.
@@ -164,12 +159,6 @@ func validateRelease(rel Release) error {
 
 // ValidateIndex checks the complete generated catalog.
 func ValidateIndex(idx Index) error {
-	if idx.Schema != Schema {
-		return fmt.Errorf("unsupported catalog schema %d", idx.Schema)
-	}
-	if _, err := time.Parse(time.RFC3339, idx.GeneratedAt); err != nil {
-		return fmt.Errorf("generated_at must be RFC3339: %w", err)
-	}
 	seen := make(map[string]bool, len(idx.Apps))
 	for _, app := range idx.Apps {
 		if err := ValidateApp(app); err != nil {

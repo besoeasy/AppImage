@@ -70,7 +70,7 @@ func (e *testEnv) setIndex(idx catalog.Index) {
 }
 
 func (e *testEnv) emptyIndex() {
-	e.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{}})
+	e.setIndex(catalog.Index{Apps: []catalog.App{}})
 }
 
 func (e *testEnv) app(name, version, content string) catalog.App {

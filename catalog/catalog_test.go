@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 )
 
 func testApp(name, arch, version, digest string) App {
@@ -40,13 +39,9 @@ func TestBuildSortsAndRoundTrips(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(appsDir, "README.md"), []byte("ignore me"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	now := time.Date(2026, 12, 25, 10, 0, 0, 0, time.UTC)
-	idx, err := Build(appsDir, now)
+	idx, err := Build(appsDir)
 	if err != nil {
 		t.Fatal(err)
-	}
-	if idx.GeneratedAt != "2026-12-25T10:00:00Z" {
-		t.Fatalf("generated_at = %q", idx.GeneratedAt)
 	}
 	if len(idx.Apps) != 2 || idx.Apps[0].Name != "alpha" || idx.Apps[1].Name != "zeta" {
 		t.Fatalf("apps not sorted: %+v", idx.Apps)
@@ -119,7 +114,7 @@ func TestBuildRejectsInvalidCatalog(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			appsDir := t.TempDir()
 			writeInfo(t, appsDir, tt.dir, tt.body)
-			_, err := Build(appsDir, time.Now())
+			_, err := Build(appsDir)
 			if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 				t.Fatalf("Build() error = %v, want containing %q", err, tt.wantErr)
 			}
@@ -127,17 +122,12 @@ func TestBuildRejectsInvalidCatalog(t *testing.T) {
 	}
 }
 
-func TestValidateIndexRejectsSchemaAndDuplicates(t *testing.T) {
+func TestValidateIndexRejectsDuplicates(t *testing.T) {
 	hash := strings.Repeat("c", 64)
 	app := testApp("foo", "x86_64", "1.0.0", hash)
-	valid := Index{Schema: Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []App{app}}
+	valid := Index{Apps: []App{app}}
 	if err := ValidateIndex(valid); err != nil {
 		t.Fatalf("valid index rejected: %v", err)
-	}
-	bad := valid
-	bad.Schema = 2
-	if err := ValidateIndex(bad); err == nil {
-		t.Fatal("unsupported schema accepted")
 	}
 	dup := valid
 	dup.Apps = []App{app, app}

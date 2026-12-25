@@ -15,7 +15,7 @@ import (
 func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "demo-appimage-v1")
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	work := t.TempDir()
 	var out bytes.Buffer
 	c := env.client(&out)
@@ -45,7 +45,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if meta.Schema != MetaSchema || meta.Name != "demo" || meta.Repo != app.Repo || meta.Version != "1.0.0" || meta.Arch != mustArch(t) || meta.SHA256 != app.Releases[0].SHA256 {
+	if meta.Name != "demo" || meta.Repo != app.Repo || meta.Version != "1.0.0" || meta.Arch != mustArch(t) || meta.SHA256 != app.Releases[0].SHA256 {
 		t.Fatalf("unexpected meta: %+v", meta)
 	}
 	assertOnlyFiles(t, work, "demo.AppImage", "demo-meta.json")
@@ -62,7 +62,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 func TestInstallRefusesUnmanagedFile(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "new-content")
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	work := t.TempDir()
 	existing := filepath.Join(work, "demo.AppImage")
 	if err := os.WriteFile(existing, []byte("my own build"), 0o755); err != nil {
@@ -83,7 +83,7 @@ func TestInstallRefusesUnmanagedFile(t *testing.T) {
 func TestInstallRejectsSymlinkedTarget(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "new-content")
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	work := t.TempDir()
 	victim := filepath.Join(work, "victim")
 	if err := os.WriteFile(victim, []byte("precious"), 0o644); err != nil {
@@ -106,7 +106,7 @@ func TestInstallRejectsChecksumMismatchAndCleansUp(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "served-content")
 	app.Releases[0].SHA256 = strings.Repeat("0", 64)
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
 	err := c.Install(context.Background(), work, "demo")
@@ -132,7 +132,7 @@ func TestInstallUnknownApp(t *testing.T) {
 func TestInstallRestoresMissingManagedFile(t *testing.T) {
 	env := newTestEnv(t)
 	app := env.app("demo", "1.0.0", "demo-appimage")
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	work := t.TempDir()
 	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), work, "demo"); err != nil {
@@ -157,7 +157,7 @@ func TestInstallRestoresMissingManagedFile(t *testing.T) {
 func TestReadMetaRejectsInvalid(t *testing.T) {
 	work := t.TempDir()
 	path := filepath.Join(work, "demo-meta.json")
-	if err := os.WriteFile(path, []byte(`{"schema":1,"name":"other"}`), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(`{"name":"other"}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := readMeta(path, "demo"); err == nil {
@@ -204,7 +204,7 @@ func TestInstallMissingArchitecture(t *testing.T) {
 	}
 	app := env.app("demo", "1.0.0", "content")
 	app.Releases[0].Arch = other
-	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
+	env.setIndex(catalog.Index{Apps: []catalog.App{app}})
 	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), t.TempDir(), "demo"); err == nil || !strings.Contains(err.Error(), "no release for") {
 		t.Fatalf("Install() error = %v", err)

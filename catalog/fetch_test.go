@@ -6,16 +6,13 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
-	"time"
 )
 
 func indexServer(t *testing.T) (*httptest.Server, Index) {
 	t.Helper()
 	hash := strings.Repeat("d", 64)
 	idx := Index{
-		Schema:      Schema,
-		GeneratedAt: time.Date(2026, 12, 25, 0, 0, 0, 0, time.UTC).Format(time.RFC3339),
-		Apps:        []App{testApp("foo", "x86_64", "1.0.0", hash)},
+		Apps: []App{testApp("foo", "x86_64", "1.0.0", hash)},
 	}
 	data, err := MarshalIndex(idx)
 	if err != nil {

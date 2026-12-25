@@ -9,20 +9,17 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"time"
 )
 
 // Build reads apps/<name>/info.json from appsDir and produces a sorted index.
-func Build(appsDir string, now time.Time) (Index, error) {
+func Build(appsDir string) (Index, error) {
 	entries, err := os.ReadDir(appsDir)
 	if err != nil {
 		return Index{}, fmt.Errorf("read apps directory: %w", err)
 	}
 
 	idx := Index{
-		Schema:      Schema,
-		GeneratedAt: now.UTC().Format(time.RFC3339),
-		Apps:        make([]App, 0, len(entries)),
+		Apps: make([]App, 0, len(entries)),
 	}
 	for _, entry := range entries {
 		if !entry.IsDir() {

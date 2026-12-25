@@ -39,16 +39,12 @@ func NewFetcher(client *http.Client) *Fetcher {
 		copied := *base
 		base = &copied
 	}
-	previousRedirect := base.CheckRedirect
 	base.CheckRedirect = func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 10 {
 			return errors.New("too many redirects")
 		}
 		if req.URL.Scheme != "https" {
 			return errors.New("refusing redirect to a non-HTTPS URL")
-		}
-		if previousRedirect != nil {
-			return previousRedirect(req, via)
 		}
 		return nil
 	}

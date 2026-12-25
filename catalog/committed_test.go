@@ -5,7 +5,6 @@ import (
 	"path/filepath"
 	"reflect"
 	"testing"
-	"time"
 )
 
 func TestCommittedCatalogIsCurrent(t *testing.T) {
@@ -18,7 +17,7 @@ func TestCommittedCatalogIsCurrent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("committed catalog is invalid: %v", err)
 	}
-	built, err := Build(filepath.Join("..", "apps"), time.Now())
+	built, err := Build(filepath.Join("..", "apps"))
 	if err != nil {
 		t.Fatalf("build catalog from apps/: %v", err)
 	}
