@@ -4,19 +4,57 @@ A small, signed app store for Linux AppImages. One static binary installs and up
 
 ## Install
 
-### Debian / Ubuntu (`amd64`)
+### Package repository (recommended)
+
+The signed package repository is hosted at <https://appimage.besoeasy.com>. Add it once, then use your normal system updates (`apt upgrade`, `dnf upgrade`, or `pacman -Syu`) to update `appimage` automatically.
+
+Both `x86_64`/`amd64` and `aarch64`/`arm64` are supported.
+
+#### Debian / Ubuntu
+
+```bash
+sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null
+sudo apt update && sudo apt install -y appimage
+```
+
+#### Fedora / RHEL
+
+```bash
+sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+sudo dnf install -y appimage
+```
+
+#### Arch Linux / Arch Linux ARM
+
+```bash
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+sudo pacman-key --add /tmp/appimage.gpg
+sudo pacman-key --lsign-key 98FC8466E2868673CBD90CD863C519A4CBF34595
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Syu appimage
+```
+
+Repository signing key fingerprint: `98FC8466E2868673CBD90CD863C519A4CBF34595`.
+
+### Direct package download
+
+These one-line installers download a package to `/tmp` and install it once. They do not add the repository, so use the repository setup above if you want `apt upgrade`, `dnf upgrade`, or `pacman -Syu` to update `appimage`.
+
+#### Debian / Ubuntu (`amd64`)
 
 ```bash
 curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_amd64.deb -o /tmp/appimage.deb && sudo apt install -y /tmp/appimage.deb
 ```
 
-### Fedora / RHEL (`x86_64`)
+#### Fedora / RHEL (`x86_64`)
 
 ```bash
 curl -fsSL https://github.com/besoeasy/AppImage/releases/latest/download/appimage_x86_64.rpm -o /tmp/appimage.rpm && sudo dnf install -y /tmp/appimage.rpm
 ```
 
-On ARM, use `appimage_arm64.deb` (Debian/Ubuntu) or `appimage_aarch64.rpm` (Fedora/RHEL). Versioned packages are also available on [Releases](https://github.com/besoeasy/AppImage/releases).
+On ARM, use `appimage_arm64.deb` (Debian/Ubuntu) or `appimage_aarch64.rpm` (Fedora/RHEL). Arch packages are available as `appimage_x86_64.pkg.tar.zst` and `appimage_aarch64.pkg.tar.zst`; install with `sudo pacman -U /tmp/appimage.pkg.tar.zst`. Versioned packages are also available on [Releases](https://github.com/besoeasy/AppImage/releases).
 
 The packages install `/usr/bin/appimage` and are managed by your system package manager.
 
@@ -28,7 +66,7 @@ curl -fsSL https://raw.githubusercontent.com/besoeasy/AppImage/main/install.sh |
 
 This installs `appimage` to `~/.local/bin/appimage`.
 
-`appimage` does not self-update. Install a newer package or rerun the installer to update the client itself.
+`appimage` does not self-update. Install a newer package from the repository, or rerun the installer to update a user-local client.
 
 ## Usage
 
@@ -121,6 +159,7 @@ This writes `dist/index.json` and `dist/index.json.sig`. Tests verify that the c
 - Downloads go to a temporary file in the destination directory and are moved into place atomically.
 - `appimage` will not overwrite an existing `<name>.AppImage` unless the matching metadata file says it manages that app, and it refuses to overwrite a locally modified AppImage.
 - The client has no self-update path. Install updates through your package manager or a newer release package.
+- APT repository metadata (`InRelease`/`Release.gpg`), DNF repository metadata (`repomd.xml.asc`), Arch repository databases and packages, and RPM/Arch packages are GPG-signed with the repository key (`98FC8466E2868673CBD90CD863C519A4CBF34595`). Debian packages are verified through the signed APT metadata hashes.
 
 What this means: the catalog signature proves the catalog maintainers approved those exact bytes. It does not prove the upstream project signed them, and AppImages run unsandboxed with your user privileges.
 
@@ -136,7 +175,9 @@ The client is a static Go binary (`CGO_ENABLED=0`) with no runtime dependencies.
 
 ### Releases
 
-Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version in `YYYY.MM.DD` format, such as `2026.12.25`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `<version>` GitHub release, for example tag `2026.12.25`. No repository secret is needed.
+Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version in `YYYY.MM.DD` format, such as `2026.12.25`. The workflow builds static binaries plus `.deb`, `.rpm`, and `.pkg.tar.zst` packages for `x86_64`/`amd64` and `aarch64`/`arm64`, generates `SHA256SUMS`, and publishes the `<version>` GitHub release, for example tag `2026.12.25`. It also builds signed APT, DNF, and Arch repositories and deploys them to GitHub Pages at `https://appimage.besoeasy.com`.
+
+The workflow requires a `REPO_SIGNING_KEY` repository secret containing the ASCII-armored GPG private key. The matching public key is committed at `packaging/repo-key.gpg`.
 
 ### Layout
 
@@ -148,6 +189,9 @@ cmd/catalog/                keygen, build, sign, pubkey tools
 internal/buildinfo/         URLs and embedded catalog public key
 internal/catalog/           catalog schema, signing, verification, fetching
 internal/store/             install, update, metadata
-packaging/nfpm.yaml         .deb and .rpm package definition
+packaging/nfpm.yaml         .deb, .rpm, and .pkg.tar.zst package definition
+packaging/repo-key.gpg      public repository signing key
+packaging/site/             GitHub Pages landing page and package manager configs
+scripts/build-repo.sh       builds signed APT, DNF, and Arch repositories
 install.sh                  user-local binary installer
 ```

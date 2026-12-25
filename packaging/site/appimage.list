@@ -1,0 +1,1 @@
+deb [signed-by=/etc/apt/keyrings/appimage.gpg] https://appimage.besoeasy.com/apt stable main

@@ -9,6 +9,10 @@ priority: optional
 maintainer: besoeasy <besoeasy@users.noreply.github.com>
 description: Verified AppImage installer and updater
 homepage: https://github.com/besoeasy/AppImage
+rpm:
+  signature:
+    key_file: ${REPO_SIGNING_KEY_FILE}
+    key_id: ${REPO_KEY_ID}
 contents:
   - src: "${BINARY}"
     dst: /usr/bin/appimage

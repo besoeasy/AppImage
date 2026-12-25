@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AppImage</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 46rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.55; }
+    code, pre { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { padding: 1rem; overflow-x: auto; border: 1px solid #8884; border-radius: 6px; }
+    a { color: inherit; }
+  </style>
+</head>
+<body>
+  <h1>AppImage</h1>
+  <p>A small, signed app store for Linux AppImages.</p>
+  <p>Add the repository once, then install and update <code>appimage</code> with your system package manager.</p>
+
+  <h2>Debian / Ubuntu</h2>
+  <pre><code>sudo install -d -m 0755 /etc/apt/keyrings
+curl -fsSL https://appimage.besoeasy.com/appimage.gpg | gpg --dearmor | sudo tee /etc/apt/keyrings/appimage.gpg >/dev/null
+curl -fsSL https://appimage.besoeasy.com/appimage.list | sudo tee /etc/apt/sources.list.d/appimage.list >/dev/null
+sudo apt update &amp;&amp; sudo apt install -y appimage</code></pre>
+
+  <h2>Fedora / RHEL</h2>
+  <pre><code>sudo curl -fsSL https://appimage.besoeasy.com/appimage.repo -o /etc/yum.repos.d/appimage.repo
+sudo dnf install -y appimage</code></pre>
+
+  <h2>Arch</h2>
+  <pre><code>curl -fsSL https://appimage.besoeasy.com/appimage.gpg -o /tmp/appimage.gpg
+sudo pacman-key --add /tmp/appimage.gpg
+sudo pacman-key --lsign-key 98FC8466E2868673CBD90CD863C519A4CBF34595
+curl -fsSL https://appimage.besoeasy.com/appimage.conf | sudo tee -a /etc/pacman.conf >/dev/null
+sudo pacman -Syu appimage</code></pre>
+
+  <p><a href="https://github.com/besoeasy/AppImage">Source and documentation</a></p>
+</body>
+</html>
