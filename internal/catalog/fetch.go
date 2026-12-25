@@ -16,7 +16,7 @@ const (
 	maxSigBytes   = 8 << 10
 )
 
-// HTTPError reports a non-200 response from a catalog or release URL.
+// HTTPError reports a non-200 response from a catalog or asset URL.
 type HTTPError struct {
 	URL        string
 	StatusCode int

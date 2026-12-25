@@ -12,7 +12,7 @@ import (
 )
 
 // Update brings every app managed by *-meta.json in workDir up to date with
-// the signed catalog, then updates the appimage binary itself.
+// the signed catalog.
 func (c *Client) Update(ctx context.Context, workDir string) error {
 	metaFiles, err := scanMetaFiles(workDir)
 	if err != nil {
@@ -58,19 +58,8 @@ func (c *Client) Update(ctx context.Context, workDir string) error {
 		c.printf("App summary: %d updated, %d up to date, %d failed.\n", updated, upToDate, failed)
 	}
 
-	selfErr := c.selfUpdate(ctx)
-	if selfErr != nil {
-		c.printf("appimage: self-update failed: %v\n", selfErr)
-	}
-	if failed > 0 || selfErr != nil {
-		switch {
-		case failed > 0 && selfErr != nil:
-			return fmt.Errorf("update incomplete: %d app(s) failed and self-update failed", failed)
-		case failed > 0:
-			return fmt.Errorf("update incomplete: %d app(s) failed", failed)
-		default:
-			return errors.New("self-update failed")
-		}
+	if failed > 0 {
+		return fmt.Errorf("update incomplete: %d app(s) failed", failed)
 	}
 	return nil
 }

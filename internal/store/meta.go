@@ -1,5 +1,5 @@
 // Package store implements the appimage client: verified installs, updates,
-// local sidecar metadata, and self-update.
+// and local sidecar metadata.
 package store
 
 import (

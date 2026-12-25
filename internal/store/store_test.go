@@ -18,7 +18,7 @@ func TestInstallCreatesVerifiedFilesAndIsIdempotent(t *testing.T) {
 	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
 	work := t.TempDir()
 	var out bytes.Buffer
-	c := env.client("1.0.0", &out, "")
+	c := env.client(&out)
 
 	if err := c.Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
@@ -68,7 +68,7 @@ func TestInstallRefusesUnmanagedFile(t *testing.T) {
 	if err := os.WriteFile(existing, []byte("my own build"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	err := c.Install(context.Background(), work, "demo")
 	if err == nil || !strings.Contains(err.Error(), "not managed by appimage") {
 		t.Fatalf("Install() error = %v", err)
@@ -92,7 +92,7 @@ func TestInstallRejectsSymlinkedTarget(t *testing.T) {
 	if err := os.Symlink(victim, filepath.Join(work, "demo.AppImage")); err != nil {
 		t.Fatal(err)
 	}
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), work, "demo"); err == nil || !strings.Contains(err.Error(), "not a regular file") {
 		t.Fatalf("Install() error = %v", err)
 	}
@@ -108,7 +108,7 @@ func TestInstallRejectsTamperedIndex(t *testing.T) {
 	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
 	env.tamperIndexSignature()
 	work := t.TempDir()
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	err := c.Install(context.Background(), work, "demo")
 	if err == nil || !strings.Contains(err.Error(), "signature verification failed") {
 		t.Fatalf("Install() error = %v", err)
@@ -122,7 +122,7 @@ func TestInstallRejectsChecksumMismatchAndCleansUp(t *testing.T) {
 	app.Releases[0].SHA256 = strings.Repeat("0", 64)
 	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
 	work := t.TempDir()
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	err := c.Install(context.Background(), work, "demo")
 	if err == nil || !strings.Contains(err.Error(), "checksum mismatch") {
 		t.Fatalf("Install() error = %v", err)
@@ -134,7 +134,7 @@ func TestInstallUnknownApp(t *testing.T) {
 	env := newTestEnv(t)
 	env.emptyIndex()
 	work := t.TempDir()
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), work, "missing"); err == nil || !strings.Contains(err.Error(), "not found") {
 		t.Fatalf("Install() error = %v", err)
 	}
@@ -148,7 +148,7 @@ func TestInstallRestoresMissingManagedFile(t *testing.T) {
 	app := env.app("demo", "1.0.0", "demo-appimage")
 	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
 	work := t.TempDir()
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
@@ -156,7 +156,7 @@ func TestInstallRestoresMissingManagedFile(t *testing.T) {
 		t.Fatal(err)
 	}
 	var out bytes.Buffer
-	c = env.client("1.0.0", &out, "")
+	c = env.client(&out)
 	if err := c.Install(context.Background(), work, "demo"); err != nil {
 		t.Fatal(err)
 	}
@@ -219,7 +219,7 @@ func TestInstallMissingArchitecture(t *testing.T) {
 	app := env.app("demo", "1.0.0", "content")
 	app.Releases[0].Arch = other
 	env.setIndex(catalog.Index{Schema: catalog.Schema, GeneratedAt: "2026-12-25T00:00:00Z", Apps: []catalog.App{app}})
-	c := env.client("1.0.0", &bytes.Buffer{}, "")
+	c := env.client(&bytes.Buffer{})
 	if err := c.Install(context.Background(), t.TempDir(), "demo"); err == nil || !strings.Contains(err.Error(), "no release for") {
 		t.Fatalf("Install() error = %v", err)
 	}

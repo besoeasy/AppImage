@@ -4,17 +4,33 @@ A small, signed app store for Linux AppImages. One static binary installs and up
 
 ## Install
 
+Download a package from [Releases](https://github.com/besoeasy/AppImage/releases):
+
+```bash
+# Debian / Ubuntu
+sudo apt install ./appimage_<version>-1_amd64.deb      # or -1_arm64.deb
+
+# Fedora / RHEL
+sudo dnf install ./appimage-<version>-1.x86_64.rpm     # or .aarch64.rpm
+```
+
+The packages install `/usr/bin/appimage` and are managed by your system package manager.
+
+A user-local binary is also available:
+
 ```bash
 curl -fsSL https://raw.githubusercontent.com/besoeasy/AppImage/main/install.sh | bash
 ```
 
-This installs `appimage` to `~/.local/bin/appimage`. Requires a published GitHub release.
+This installs `appimage` to `~/.local/bin/appimage`.
+
+`appimage` does not self-update. Install a newer package or rerun the installer to update the client itself.
 
 ## Usage
 
 ```text
 appimage <app-name>   download and install an app in the current directory
-appimage update       update the apps here, then update appimage itself
+appimage update       update the apps in the current directory
 appimage help         show usage and the repository link
 ```
 
@@ -25,7 +41,7 @@ Installing creates two files in the current directory:
 <app-name>-meta.json
 ```
 
-`<app-name>-meta.json` lists the installed app's version, architecture, repository and SHA-256. `appimage update` scans those files in the current directory, updates any app whose catalog hash changed, and then updates the `appimage` binary itself.
+`<app-name>-meta.json` lists the installed app's version, architecture, repository and SHA-256. `appimage update` scans those files in the current directory and updates any app whose catalog hash changed.
 
 Examples:
 
@@ -77,14 +93,13 @@ apps/
 
 ### Building and signing the catalog
 
-The catalog signing key is a base64 Ed25519 seed stored outside the repository. Generate keys with the bundled tool:
+The catalog signing key is a base64 Ed25519 seed stored outside the repository. Generate one with the bundled tool:
 
 ```bash
 go run ./cmd/catalog keygen -out .keys/catalog.key
-go run ./cmd/catalog keygen -out .keys/release.key
 ```
 
-Put the catalog public key in `internal/buildinfo/buildinfo.go` (`CatalogPublicKey`) and the release public key in `ReleasePublicKey`. `.keys/` is gitignored.
+Put the catalog public key in `internal/buildinfo/buildinfo.go` (`CatalogPublicKey`). `.keys/` is gitignored.
 
 Rebuild and sign the catalog after changing any `apps/*/info.json`:
 
@@ -97,29 +112,27 @@ This writes `dist/index.json` and `dist/index.json.sig`. Tests verify that the c
 ## Security
 
 - `index.json` is verified with an Ed25519 signature embedded in the binary before it is parsed.
-- AppImages and the `appimage` binary are verified against the signed SHA-256 before installation.
+- AppImages are verified against the signed SHA-256 before installation.
 - Only HTTPS URLs are accepted, including every redirect hop.
 - Downloads go to a temporary file in the destination directory and are moved into place atomically.
 - `appimage` will not overwrite an existing `<name>.AppImage` unless the matching metadata file says it manages that app, and it refuses to overwrite a locally modified AppImage.
-- Self-update checks a signed `release.json` manifest, refuses older or equal versions, verifies the binary hash, and atomically replaces the running binary.
+- The client has no self-update path. Install updates through your package manager or a newer release package.
 
-What this means: the catalog signature proves the catalog maintainers approved those exact bytes. It does not prove the upstream project signed them, and AppImages run unsandboxed with your user privileges. The initial `install.sh` download relies on GitHub/HTTPS trust; every update after that is signature-verified by the installed binary.
+What this means: the catalog signature proves the catalog maintainers approved those exact bytes. It does not prove the upstream project signed them, and AppImages run unsandboxed with your user privileges.
 
 ## Development
 
 ```bash
 go test ./...
 go vet ./...
-make build          # builds bin/appimage with version 0.1.0
+make build          # builds bin/appimage
 ```
 
 The client is a static Go binary (`CGO_ENABLED=0`) with no runtime dependencies.
 
 ### Releases
 
-Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version such as `0.1.0`. The workflow builds `appimage-linux-x86_64` and `appimage-linux-aarch64`, creates `release.json`, signs it as `release.json.sig`, and publishes the `v<version>` GitHub release.
-
-Add the release private key as the repository secret `RELEASE_SIGNING_KEY` (the contents of `release.key`).
+Releases are triggered manually: open **Actions → Release → Run workflow** and enter a version such as `0.1.0`. The workflow builds static binaries plus `.deb` and `.rpm` packages for `x86_64` and `aarch64`, generates `SHA256SUMS`, and publishes the `v<version>` GitHub release. No repository secret is needed.
 
 ### Layout
 
@@ -128,8 +141,9 @@ apps/<name>/info.json       catalog source of truth
 dist/index.json(.sig)       generated, signed catalog
 cmd/appimage/               client binary
 cmd/catalog/                keygen, build, sign, pubkey tools
-internal/buildinfo/         version, URLs, embedded public keys
+internal/buildinfo/         URLs and embedded catalog public key
 internal/catalog/           catalog schema, signing, verification, fetching
-internal/store/             install, update, metadata, self-update
-install.sh                  bootstrap installer
+internal/store/             install, update, metadata
+packaging/nfpm.yaml         .deb and .rpm package definition
+install.sh                  user-local binary installer
 ```

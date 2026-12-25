@@ -1,0 +1,16 @@
+name: appimage
+arch: ${ARCH}
+platform: linux
+version: ${VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: besoeasy <besoeasy@users.noreply.github.com>
+description: Verified AppImage installer and updater
+homepage: https://github.com/besoeasy/AppImage
+contents:
+  - src: "${BINARY}"
+    dst: /usr/bin/appimage
+    expand: true
+    file_info:
+      mode: 0755

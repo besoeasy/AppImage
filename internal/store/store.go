@@ -14,23 +14,16 @@ import (
 	"github.com/besoeasy/AppImage/internal/catalog"
 )
 
-// MaxDownloadBytes bounds any single downloaded AppImage or binary (4 GiB).
+// MaxDownloadBytes bounds any single downloaded AppImage (4 GiB).
 const MaxDownloadBytes int64 = 4 << 30
 
 // Options configures a Client. URLs and public keys normally come from
 // internal/buildinfo and can be overridden for tests.
 type Options struct {
-	Version            string
-	CatalogURL         string
-	CatalogPublicKey   string
-	ReleaseManifestURL string
-	ReleasePublicKey   string
-	HTTPClient         *http.Client
-	Out                io.Writer
-
-	// ExecutablePath overrides the path replaced during self-update. It exists
-	// for tests; production builds leave it empty and use the running binary.
-	ExecutablePath string
+	CatalogURL       string
+	CatalogPublicKey string
+	HTTPClient       *http.Client
+	Out              io.Writer
 }
 
 // Client performs verified installs and updates.

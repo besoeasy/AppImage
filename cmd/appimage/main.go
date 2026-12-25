@@ -31,12 +31,9 @@ func run(ctx context.Context, args []string, stdout io.Writer) error {
 	}
 
 	client := store.New(store.Options{
-		Version:            buildinfo.Version,
-		CatalogURL:         buildinfo.CatalogURL,
-		CatalogPublicKey:   buildinfo.CatalogPublicKey,
-		ReleaseManifestURL: buildinfo.ReleaseManifestURL,
-		ReleasePublicKey:   buildinfo.ReleasePublicKey,
-		Out:                stdout,
+		CatalogURL:       buildinfo.CatalogURL,
+		CatalogPublicKey: buildinfo.CatalogPublicKey,
+		Out:              stdout,
 	})
 
 	workDir, err := os.Getwd()
@@ -70,7 +67,7 @@ func printHelp(w io.Writer) {
 
 Usage:
   appimage <app-name>   Download an app into the current directory
-  appimage update       Update apps here, then update appimage itself
+  appimage update       Update the apps in the current directory
   appimage help         Show this help
 
 Installed files:
