@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"time"
 
 	"github.com/besoeasy/AppImage/catalog"
 )
@@ -29,6 +30,7 @@ type Options struct {
 type Client struct {
 	opts    Options
 	fetcher *catalog.Fetcher
+	ui      *ui
 }
 
 // New constructs a Client. The fetcher always enforces HTTPS-only redirects.
@@ -36,7 +38,7 @@ func New(opts Options) *Client {
 	if opts.Out == nil {
 		opts.Out = io.Discard
 	}
-	return &Client{opts: opts, fetcher: catalog.NewFetcher(opts.HTTPClient)}
+	return &Client{opts: opts, fetcher: catalog.NewFetcher(opts.HTTPClient), ui: newUI(opts.Out)}
 }
 
 func (c *Client) printf(format string, args ...any) {
@@ -131,7 +133,7 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 		if sum != meta.SHA256 {
 			return "", fmt.Errorf("%s was modified since installation; refusing to overwrite", filepath.Base(appPath))
 		}
-		c.printf("Downloading %s %s...\n", app.Name, app.Version)
+		c.ui.startDownload(app, rel)
 		if err := c.downloadToPath(ctx, rel.URL, rel.SHA256, appPath, 0o755); err != nil {
 			return "", err
 		}
@@ -145,7 +147,7 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 	}
 
 	// Fresh install, or restoring a managed AppImage whose file disappeared.
-	c.printf("Downloading %s %s...\n", app.Name, app.Version)
+	c.ui.startDownload(app, rel)
 	if err := c.downloadToPath(ctx, rel.URL, rel.SHA256, appPath, 0o755); err != nil {
 		return "", err
 	}
@@ -162,7 +164,7 @@ func (c *Client) apply(ctx context.Context, workDir string, app catalog.App, rel
 	return fmt.Sprintf("installed %s", app.Version), nil
 }
 
-func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target string, mode os.FileMode) error {
+func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target string, mode os.FileMode) (err error) {
 	if err := catalog.ValidateHTTPSURL(rawURL); err != nil {
 		return fmt.Errorf("refusing download: %w", err)
 	}
@@ -201,8 +203,14 @@ func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target
 		}
 	}()
 
+	defer func() {
+		if err != nil {
+			c.ui.clearProgress()
+		}
+	}()
 	hasher := sha256.New()
-	n, err := io.Copy(io.MultiWriter(tmp, hasher), io.LimitReader(resp.Body, MaxDownloadBytes+1))
+	src := &progressReader{r: io.LimitReader(resp.Body, MaxDownloadBytes+1), total: resp.ContentLength, ui: c.ui, start: time.Now()}
+	n, err := io.Copy(io.MultiWriter(tmp, hasher), src)
 	if err != nil {
 		return err
 	}
@@ -213,6 +221,7 @@ func (c *Client) downloadToPath(ctx context.Context, rawURL, expectedSHA, target
 	if sum != expectedSHA {
 		return fmt.Errorf("checksum mismatch: expected %s, got %s", expectedSHA, sum)
 	}
+	c.ui.verified(expectedSHA)
 	if err := tmp.Chmod(mode); err != nil {
 		return err
 	}
